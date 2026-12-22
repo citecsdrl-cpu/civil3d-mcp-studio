@@ -8,7 +8,7 @@ import WebSocket from 'ws';
 const CONFIG_DIR = path.join(os.homedir(), 'AppData', 'Local', 'Civil3DMcpConector');
 const CONFIG_PATH = path.join(CONFIG_DIR, 'config.json');
 const ENDPOINTS_DIR = path.join(os.homedir(), 'AppData', 'Local', 'AutodeskMcp', 'endpoints');
-const DEFAULT_CLOUD_URL = 'wss://aplicaciones-civil3d-mcp-studio.easypanel.host/ws-agent';
+const DEFAULT_CLOUD_URL = 'wss://aplicaciones-civil3d-mcp-studio.pzqci5.easypanel.host/ws-agent';
 
 function promptWindowsPairingDialog(defaultUrl, defaultCode) {
   if (process.platform !== 'win32') return null;
