@@ -1,0 +1,274 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Domain.Surfaces</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Domain.Surfaces.Data.AutodeskSurfaceDataSource">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Surfaces.Data.ISurfaceDataSource"/>: opens one read-only transaction through
+            <see cref="T:Civil3D.Domain.Data.IAutodeskDocumentContext"/>, enumerates <c>CivilDocument.GetSurfaceIds()</c> and
+            maps every surface (plus cheap general properties) to an immutable <see cref="T:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo"/>.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Data.AutodeskSurfaceDataSource.#ctor(Civil3D.Domain.Data.IAutodeskDocumentContext)">
+            <summary>Creates the data source over the document context.</summary>
+            <param name="context">The read-only transaction provider.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Data.AutodeskSurfaceDataSource.ReadAll(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Data.AutodeskSurfaceRenameRepository">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Surfaces.Repositories.ISurfaceRenameRepository"/>: performs the Autodesk rename inside the active
+            write transaction. The transaction handle is the Autodesk <see cref="T:Autodesk.AutoCAD.DatabaseServices.Transaction"/>; the
+            surface is opened for write and its <c>Name</c> is set. No business rules here — the rename
+            service validates before this is called.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Data.AutodeskSurfaceRenameRepository.#ctor(Civil3D.Domain.Data.IAutodeskDocumentContext)">
+            <summary>Creates the repository over the document context.</summary>
+            <param name="context">Resolves the active drawing database.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Data.AutodeskSurfaceRenameRepository.Rename(Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Int64,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Data.ISurfaceDataSource">
+            <summary>
+            The Autodesk seam for the surfaces discipline. Reads every surface once inside a single
+            read-only transaction and returns immutable DTOs; never exposes Autodesk objects.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Data.ISurfaceDataSource.ReadAll(System.Threading.CancellationToken)">
+            <summary>Reads all surfaces in the active drawing exactly once and materializes them.</summary>
+            <param name="cancellationToken">Cooperative cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Dtos.SurfaceCollection">
+            <summary>
+            Immutable collection of <see cref="T:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo"/> returned by surface repositories.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Dtos.SurfaceCollection.#ctor(System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Surfaces.Dtos.SurfaceInfo})">
+            <summary>
+            Immutable collection of <see cref="T:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo"/> returned by surface repositories.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Surfaces.Dtos.SurfaceCollection.Count">
+            <summary>The number of surfaces in the collection.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Surfaces.Dtos.SurfaceCollection.IsEmpty">
+            <summary>True when the collection contains no surfaces.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo">
+            <summary>
+            Immutable read-only snapshot of a Civil 3D surface, including cheap general properties
+            (point count and elevation range). Contains only serializable types; no Autodesk references.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo.Id">
+            <summary>Stable numeric id derived from the surface's database handle.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo.Name">
+            <summary>The surface name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo.Description">
+            <summary>The surface description, or <see langword="null"/> when empty.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo.Kind">
+            <summary>The surface classification (TIN, grid, …).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo.PointCount">
+            <summary>Number of points in the surface definition.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo.MinimumElevation">
+            <summary>Minimum surface elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo.MaximumElevation">
+            <summary>Maximum surface elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo.MeanElevation">
+            <summary>Mean surface elevation.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Dtos.SurfaceKind">
+            <summary>
+            Stable, serializable classification of a surface, determined by the concrete Autodesk type
+            (<c>TinSurface</c>, <c>GridSurface</c>, …). Unknown types map to <see cref="F:Civil3D.Domain.Surfaces.Dtos.SurfaceKind.Other"/>.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Domain.Surfaces.Dtos.SurfaceKind.Tin">
+            <summary>Triangulated irregular network surface.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Surfaces.Dtos.SurfaceKind.Grid">
+            <summary>Grid (lattice) surface.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Surfaces.Dtos.SurfaceKind.TinVolume">
+            <summary>TIN volume surface.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Surfaces.Dtos.SurfaceKind.GridVolume">
+            <summary>Grid volume surface.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Surfaces.Dtos.SurfaceKind.Other">
+            <summary>Any surface type not covered by the values above.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Repositories.ISurfaceRenameRepository">
+            <summary>
+            Write seam for renaming surfaces. The pipeline hands the active
+            <see cref="T:Civil3D.Domain.Commands.Transactions.IWriteTransaction"/> (already begun and document-locked) and commits it after the
+            rename; the Autodesk implementation casts the transaction handle and sets the surface name.
+            Throws <see cref="T:Civil3D.Domain.Errors.DomainException"/> on failure.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.ISurfaceRenameRepository.Rename(Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Int64,System.String)">
+            <summary>Renames the surface with the given id to <paramref name="newName"/>.</summary>
+            <param name="transaction">The active write transaction.</param>
+            <param name="id">Stable numeric id of the surface.</param>
+            <param name="newName">The new surface name.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Repositories.ISurfaceRepository">
+            <summary>
+            Read-only repository for surfaces. Methods either return immutable DTOs or throw
+            <see cref="T:Civil3D.Domain.Errors.DomainException"/>. No method edits the drawing.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.ISurfaceRepository.GetAll">
+            <summary>Returns all surfaces in the active drawing, read once.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.ISurfaceRepository.GetByName(System.String)">
+            <summary>Returns the surface with the given name (case-insensitive) or throws <c>EntityNotFound</c>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.ISurfaceRepository.GetById(System.Int64)">
+            <summary>Returns the surface with the given id or throws <c>EntityNotFound</c>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.ISurfaceRepository.Exists(System.String)">
+            <summary>Returns true when a surface with the given name exists (case-insensitive).</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.ISurfaceRepository.ExistsName(System.String,System.Nullable{System.Int64})">
+            <summary>
+            Returns true when a surface with the given name exists, optionally ignoring one id
+            (used by rename to exclude the object being renamed). Case-insensitive.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.ISurfaceRepository.Count">
+            <summary>Returns the number of surfaces in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.ISurfaceRepository.Query(Civil3D.Domain.Query.QueryRequest)">
+            <summary>Executes a paged, filtered and sorted query against the active drawing.</summary>
+            <param name="request">The query request (filters, sorts, paging, field selection).</param>
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Repositories.SurfaceRepository">
+            <summary>
+            Read-only surface repository. Delegates the Autodesk read to an
+            <see cref="T:Civil3D.Domain.Surfaces.Data.ISurfaceDataSource"/> (one read-only transaction per call) and applies the
+            standard repository exception handling.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.SurfaceRepository.#ctor(Civil3D.Domain.Surfaces.Data.ISurfaceDataSource)">
+            <summary>Creates the repository over the given data source.</summary>
+            <param name="dataSource">The surface data source (Autodesk implementation in production, a fake in tests).</param>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.SurfaceRepository.GetAll">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.SurfaceRepository.GetByName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.SurfaceRepository.GetById(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.SurfaceRepository.Exists(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.SurfaceRepository.ExistsName(System.String,System.Nullable{System.Int64})">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.SurfaceRepository.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Repositories.SurfaceRepository.Query(Civil3D.Domain.Query.QueryRequest)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Services.IRenameSurfaceService">
+            <summary>
+            Rename orchestration for surfaces: validates the target exists, rejects no-op renames and
+            duplicate names, invokes the write repository inside the active transaction, and raises the
+            <c>ObjectRenamed</c> domain event. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.IRenameSurfaceService.Rename(Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Int64,System.String,Civil3D.Domain.Commands.ICommandExecutionContext)">
+            <summary>Renames the surface with the given id inside the active write transaction.</summary>
+            <param name="transaction">The active write transaction (document-locked).</param>
+            <param name="id">Stable numeric id of the surface.</param>
+            <param name="newName">The new surface name.</param>
+            <param name="context">Per-command execution context.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Services.ISurfaceService">
+            <summary>
+            Business-facing read-only surface queries. A missing entity is a <see langword="null"/>
+            return value; other domain errors propagate for the caller to map further.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.ISurfaceService.GetAll">
+            <summary>Returns all surfaces in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.ISurfaceService.GetByName(System.String)">
+            <summary>Returns the surface with the given name (case-insensitive), or <see langword="null"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.ISurfaceService.GetById(System.Int64)">
+            <summary>Returns the surface with the given id, or <see langword="null"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.ISurfaceService.Exists(System.String)">
+            <summary>Returns true when a surface with the given name exists (case-insensitive).</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.ISurfaceService.Count">
+            <summary>Returns the number of surfaces in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.ISurfaceService.Query(Civil3D.Domain.Query.QueryRequest)">
+            <summary>Executes a paged, filtered and sorted query against the active drawing.</summary>
+            <param name="request">The query request (filters, sorts, paging, field selection).</param>
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Services.RenameSurfaceService">
+            <summary>
+            Rename orchestration for surfaces: reads the current name, rejects no-op renames and
+            duplicate names, invokes the write repository inside the active transaction, and raises the
+            <c>ObjectRenamed</c> domain event. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.RenameSurfaceService.#ctor(Civil3D.Domain.Surfaces.Repositories.ISurfaceRepository,Civil3D.Domain.Surfaces.Repositories.ISurfaceRenameRepository,Civil3D.Domain.Commands.IDomainEventDispatcher)">
+            <summary>Creates the service.</summary>
+            <param name="read">The read-only surface repository.</param>
+            <param name="write">The surface rename write repository.</param>
+            <param name="events">The domain event dispatcher.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.RenameSurfaceService.Rename(Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Int64,System.String,Civil3D.Domain.Commands.ICommandExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Surfaces.Services.SurfaceService">
+            <summary>
+            Surface service: thin orchestration over <see cref="T:Civil3D.Domain.Surfaces.Repositories.ISurfaceRepository"/> with the standard
+            domain error translation (<c>EntityNotFound</c> becomes <see langword="null"/>).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.SurfaceService.#ctor(Civil3D.Domain.Surfaces.Repositories.ISurfaceRepository)">
+            <summary>Creates the service over the repository.</summary>
+            <param name="repository">The surface repository.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.SurfaceService.GetAll">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.SurfaceService.GetByName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.SurfaceService.GetById(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.SurfaceService.Exists(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.SurfaceService.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Surfaces.Services.SurfaceService.Query(Civil3D.Domain.Query.QueryRequest)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

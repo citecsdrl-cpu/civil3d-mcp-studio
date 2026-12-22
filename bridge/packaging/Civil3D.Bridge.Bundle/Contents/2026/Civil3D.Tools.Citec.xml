@@ -1,0 +1,349 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Citec</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Citec.Dtos.PointFileFormatsDto">
+            <summary>Result of listing point file formats available in the active drawing (ES/EN).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.PointFileFormatsDto.Items">
+            <summary>Localized point file format names present in the drawing database.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Dtos.DrawingCatalogDto">
+            <summary>Dynamic catalog of drawing styles, objects, layers and units (ES/EN safe).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.DrawingCatalogDto.Units">
+            <summary>Drawing insertion units label.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.DrawingCatalogDto.SurfaceStyles">
+            <summary>Available surface style names.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.DrawingCatalogDto.AlignmentStyles">
+            <summary>Available alignment style names.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.DrawingCatalogDto.ProfileStyles">
+            <summary>Available profile style names.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.DrawingCatalogDto.LabelSets">
+            <summary>Available alignment label set names.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.DrawingCatalogDto.Assemblies">
+            <summary>Available assembly names.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.DrawingCatalogDto.Layers">
+            <summary>Layer names present in the drawing.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Dtos.CreateSurfaceFromPointsInput">
+            <summary>Input for <c>create_surface_from_points</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateSurfaceFromPointsInput.SurfaceName">
+            <summary>Name of the new TIN surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateSurfaceFromPointsInput.Description">
+            <summary>Optional description for the surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateSurfaceFromPointsInput.FilePath">
+            <summary>Optional absolute local path to the point file (.txt/.csv/.xyz).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateSurfaceFromPointsInput.FileContent">
+            <summary>Optional uploaded file content (written to a temp file by the bridge).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateSurfaceFromPointsInput.FileName">
+            <summary>Original uploaded filename for extension detection.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateSurfaceFromPointsInput.FormatName">
+            <summary>Localized point file format name (if omitted, auto-detects PENZD/PNEZD comma/space).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateSurfaceFromPointsInput.StyleName">
+            <summary>Optional surface style name from the drawing catalog.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateSurfaceFromPointsInput.CreatePointGroup">
+            <summary>Whether to also create a COGO PointGroup from the imported file.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateSurfaceFromPointsInput.Confirm">
+            <summary>Explicit confirmation flag required for write operations.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput">
+            <summary>Input for <c>create_alignment_from_polyline</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput.AlignmentName">
+            <summary>Name of the alignment to create.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput.PolylineHandle">
+            <summary>Optional AutoCAD entity handle of the source polyline (uses active selection if omitted).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput.StartStation">
+            <summary>Starting station value in drawing units.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput.AddCurvesBetweenTangents">
+            <summary>Whether to insert circular curves between tangents.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput.DefaultRadius">
+            <summary>Default curve radius in drawing units.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput.EraseExistingEntities">
+            <summary>Whether to erase the source polyline after alignment creation.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput.LayerName">
+            <summary>Optional layer name for the alignment.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput.StyleName">
+            <summary>Optional alignment style name from drawing catalog.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput.LabelSetName">
+            <summary>Optional alignment label set name from drawing catalog.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput.Confirm">
+            <summary>Explicit confirmation flag.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Dtos.SampleProfileStationsInput">
+            <summary>Input for <c>sample_profile_stations</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.SampleProfileStationsInput.AlignmentName">
+            <summary>Alignment name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.SampleProfileStationsInput.ProfileName">
+            <summary>Profile name to sample.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.SampleProfileStationsInput.Interval">
+            <summary>Sampling interval in drawing units.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Dtos.StationElevationPointDto">
+            <summary>Single station/elevation point.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.StationElevationPointDto.Station">
+            <summary>Station along alignment.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.StationElevationPointDto.Elevation">
+            <summary>Elevation value.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.StationElevationPointDto.CurveLength">
+            <summary>Optional vertical curve length (for FG PVIs).</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Dtos.CreateBalancedProfileInput">
+            <summary>Input for <c>create_balanced_profile</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateBalancedProfileInput.AlignmentName">
+            <summary>Alignment name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateBalancedProfileInput.SurfaceName">
+            <summary>Optional reference surface name (used to create EG profile if missing).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateBalancedProfileInput.EgProfileName">
+            <summary>Optional EG profile name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateBalancedProfileInput.FgProfileName">
+            <summary>Name of the new balanced FG layout profile.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateBalancedProfileInput.Pvis">
+            <summary>Computed PVI station/elevation list from the balance optimizer.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateBalancedProfileInput.CreateProfileView">
+            <summary>Whether to also place a ProfileView.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateBalancedProfileInput.StyleName">
+            <summary>Optional profile style name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateBalancedProfileInput.LabelSetName">
+            <summary>Optional profile label set name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateBalancedProfileInput.Confirm">
+            <summary>Explicit confirmation flag.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Dtos.PavementDepthsDto">
+            <summary>Pavement layer thickness inputs for typical section creation.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.PavementDepthsDto.Pave1">
+            <summary>Top wearing course thickness.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.PavementDepthsDto.Pave2">
+            <summary>Secondary asphalt layer thickness.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.PavementDepthsDto.Base">
+            <summary>Base course thickness.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.PavementDepthsDto.SubBase">
+            <summary>Subbase thickness.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput">
+            <summary>Input for <c>create_assembly</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.AssemblyName">
+            <summary>Assembly name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.LaneWidth">
+            <summary>Lane width in drawing units.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.LaneSlopePct">
+            <summary>Lane cross slope percentage (e.g. -2.0).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.ShoulderWidth">
+            <summary>Shoulder width.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.ShoulderSlopePct">
+            <summary>Shoulder slope percentage.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.HasCurbAndSidewalk">
+            <summary>Whether to attach curb and sidewalk subassemblies.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.SidewalkWidth">
+            <summary>Sidewalk width.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.CutSlopeRatio">
+            <summary>Cut daylight slope ratio (H:1V).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.FillSlopeRatio">
+            <summary>Fill daylight slope ratio (H:1V).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.PavementDepths">
+            <summary>Pavement structure layer depths.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.Symmetric">
+            <summary>Whether to mirror symmetrically on Left and Right sides.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.InsertX">
+            <summary>Insertion X coordinate.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.InsertY">
+            <summary>Insertion Y coordinate.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateAssemblyInput.Confirm">
+            <summary>Explicit confirmation flag.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Dtos.CreateCorridorInput">
+            <summary>Input for <c>create_corridor</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateCorridorInput.CorridorName">
+            <summary>Corridor name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateCorridorInput.AlignmentName">
+            <summary>Alignment name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateCorridorInput.ProfileName">
+            <summary>Design profile (FG) name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateCorridorInput.AssemblyName">
+            <summary>Assembly name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateCorridorInput.TargetSurfaceName">
+            <summary>Optional target existing ground surface name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateCorridorInput.TangentFrequency">
+            <summary>Frequency along tangents.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateCorridorInput.CurveFrequency">
+            <summary>Frequency along curves.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateCorridorInput.CreateTopSurface">
+            <summary>Whether to create a corridor Top surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateCorridorInput.CreateDatumSurface">
+            <summary>Whether to create a corridor Datum surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CreateCorridorInput.Confirm">
+            <summary>Explicit confirmation flag.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Dtos.CitecOperationResultDto">
+            <summary>Generic outcome DTO for CITEC creation commands.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CitecOperationResultDto.Success">
+            <summary>Whether the operation succeeded.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CitecOperationResultDto.ObjectName">
+            <summary>Created or updated object name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CitecOperationResultDto.Handle">
+            <summary>AutoCAD entity handle of the created object.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CitecOperationResultDto.Message">
+            <summary>Human-readable summary message.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Citec.Dtos.CitecOperationResultDto.Details">
+            <summary>Optional structured metadata.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Tools.ListPointFileFormatsTool">
+            <summary>
+            Lists all localized point file formats registered in the active Civil 3D drawing
+            (works seamlessly across Spanish and English installations).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.ListPointFileFormatsTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession)">
+            <summary>Creates the tool.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.ListPointFileFormatsTool.ExecuteToolCoreAsync(Autodesk.Mcp.Sdk.Tools.EmptyParameters,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Tools.ListDrawingCatalogTool">
+            <summary>
+            Returns dynamic catalog metadata (units, styles, label sets, assemblies and layers) from the active drawing
+            so UI and Gemini never hardcode localized Spanish or English names.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.ListDrawingCatalogTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession)">
+            <summary>Creates the tool.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.ListDrawingCatalogTool.ExecuteToolCoreAsync(Autodesk.Mcp.Sdk.Tools.EmptyParameters,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Tools.SampleProfileStationsTool">
+            <summary>Samples station/elevation pairs from an existing ground (EG) profile.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.SampleProfileStationsTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession)">
+            <summary>Creates the tool.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.SampleProfileStationsTool.ExecuteToolCoreAsync(Civil3D.Tools.Citec.Dtos.SampleProfileStationsInput,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Tools.CreateBalancedProfileTool">
+            <summary>Creates an EG surface profile (if requested) and a balanced FG layout profile from PVI points.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.CreateBalancedProfileTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession)">
+            <summary>Creates the tool.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.CreateBalancedProfileTool.ExecuteToolCoreAsync(Civil3D.Tools.Citec.Dtos.CreateBalancedProfileInput,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Tools.CreateAssemblyTool">
+            <summary>Creates a parametric typical section Assembly (baseline placeholder ready for corridor attachment).</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.CreateAssemblyTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession)">
+            <summary>Creates the tool.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.CreateAssemblyTool.ExecuteToolCoreAsync(Civil3D.Tools.Citec.Dtos.CreateAssemblyInput,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Tools.CreateCorridorTool">
+            <summary>Creates and rebuilds a Civil 3D Corridor linking Alignment + Profile + Assembly + Target Surface.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.CreateCorridorTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession)">
+            <summary>Creates the tool.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.CreateCorridorTool.ExecuteToolCoreAsync(Civil3D.Tools.Citec.Dtos.CreateCorridorInput,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Tools.CreateSurfaceFromPointsTool">
+            <summary>
+            Creates a TIN surface directly from a point file (.txt/.csv/.xyz) or uploaded file content,
+            dynamically resolving localized point file formats (Spanish/English).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.CreateSurfaceFromPointsTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession)">
+            <summary>Creates the tool.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.CreateSurfaceFromPointsTool.ExecuteToolCoreAsync(Civil3D.Tools.Citec.Dtos.CreateSurfaceFromPointsInput,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Citec.Tools.CreateAlignmentFromPolylineTool">
+            <summary>
+            Creates a horizontal Civil 3D Alignment from a polyline identified by handle or current editor selection.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.CreateAlignmentFromPolylineTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession)">
+            <summary>Creates the tool.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Citec.Tools.CreateAlignmentFromPolylineTool.ExecuteToolCoreAsync(Civil3D.Tools.Citec.Dtos.CreateAlignmentFromPolylineInput,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

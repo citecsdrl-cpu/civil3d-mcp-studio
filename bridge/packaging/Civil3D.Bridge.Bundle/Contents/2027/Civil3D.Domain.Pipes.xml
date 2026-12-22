@@ -1,0 +1,1044 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Domain.Pipes</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Domain.Pipes.Data.AutodeskPipeCreateRepository">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Pipes.Repositories.IPipeCreateRepository"/>: opens the target network for write inside the active
+            transaction, resolves the pipe part family from the network's parts list by matching
+            <see cref="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.PartFamilyMatch"/> against family descriptions
+            (case-insensitive substring; the match must be unique), adds a straight pipe along the given
+            line via <c>Network.AddLinePipe</c>, and snaps it to the closest available size to the
+            requested diameter via <c>Pipe.ResizeByInnerDiameterOrWidth</c>. No business rules beyond part
+            resolution — the create service validates the network exists before this is called.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeCreateRepository.#ctor(Civil3D.Domain.Data.IAutodeskDocumentContext)">
+            <summary>Creates the repository over the document context.</summary>
+            <param name="context">Resolves the active drawing database.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeCreateRepository.Create(Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Int64,Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Data.AutodeskPipeDataSource">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Pipes.Data.IPipeDataSource"/>: opens one read-only transaction through
+            <see cref="T:Civil3D.Domain.Data.IAutodeskDocumentContext"/>, enumerates <c>CivilDocument.GetPipeNetworkIds()</c> and
+            maps every network (with its pipes and structures via <c>Network.GetPipeIds()</c> and
+            <c>Network.GetStructureIds()</c>) to an immutable <see cref="T:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo"/>. No geometry
+            analysis and no editing.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeDataSource.#ctor(Civil3D.Domain.Data.IAutodeskDocumentContext)">
+            <summary>Creates the data source over the document context.</summary>
+            <param name="context">The read-only transaction provider.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeDataSource.ReadAll(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Data.AutodeskPipeDeleteRepository">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Pipes.Repositories.IPipeDeleteRepository"/>: opens the pipe by its stable numeric id (its
+            database handle) for write inside the active transaction, reads its identity back (name,
+            owning network, part family and size), and erases it via <c>Pipe.Erase()</c> — the standard
+            removal path for a network pipe (the Civil 3D <c>Network</c> API has no dedicated
+            delete-pipe method). The deletion happens inside the transaction, so a later failure rolls it
+            back atomically.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeDeleteRepository.#ctor(Civil3D.Domain.Data.IAutodeskDocumentContext)">
+            <summary>Creates the repository over the document context.</summary>
+            <param name="context">Resolves the active drawing database.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeDeleteRepository.Delete(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.DeletePipeSpecification)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Data.AutodeskPipeNetworkCreateRepository">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Pipes.Repositories.IPipeNetworkCreateRepository"/>: creates (or reuses) the parts list, adds the
+            requested material pipe part families from the installed Civil 3D pipe catalog, populates each
+            added family with the requested nominal sizes (diameters), creates the network via
+            <c>Network.Create</c>, and assigns the parts list. Families are matched per material against
+            known catalog description variants (metric "… Pipe SI" and imperial "… Pipe"), so the same
+            request works in both unit systems; materials without a catalog family are reported in
+            <see cref="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkOutcome.FamiliesFailed"/> instead of failing the whole command.
+            </summary>
+            <remarks>
+            <c>PartsList.AddPartFamilyByDescription</c> adds the family shell with no sizes in current
+            Civil 3D versions, so each family is populated with explicit <see cref="T:Autodesk.Civil.DatabaseServices.Styles.SizeFilterRecord"/>
+            sizes (inner diameter in millimetres) before the parts list is assigned to the network.
+            </remarks>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeNetworkCreateRepository.#ctor(Civil3D.Domain.Data.IAutodeskDocumentContext)">
+            <summary>Creates the repository over the document context.</summary>
+            <param name="context">Resolves the active drawing database.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeNetworkCreateRepository.Create(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkSpecification)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeNetworkCreateRepository.AddRequestedSizes(Autodesk.Civil.DatabaseServices.Styles.PartsList,System.String,System.Collections.Generic.IReadOnlyList{System.Double})">
+            <summary>
+            Adds a <see cref="T:Autodesk.Civil.DatabaseServices.Styles.SizeFilterRecord"/> size for every requested nominal inner diameter
+            (millimetres) to the pipe part family whose description matches <paramref name="familyDescription"/>.
+            The size's inner-diameter parameter is found by description; sizes outside the catalog's
+            valid range are skipped silently (the family keeps whatever sizes it could take).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeNetworkCreateRepository.CatalogVariants(System.String)">
+            <summary>
+            Returns the catalog family-description variants to try for a material from the shared
+            <see cref="T:Civil3D.Domain.Pipes.Materials.PipeMaterials"/> catalog (known materials and aliases such as RCP first, then a
+            generic "&lt;material&gt; Pipe SI" / "&lt;material&gt; Pipe" fallback for unknown ones).
+            </summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Data.AutodeskPipeUpdateRepository">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Pipes.Repositories.IPipeUpdateRepository"/>: opens the pipe by its stable numeric id (its
+            database handle) for write inside the active transaction and applies the requested changes —
+            elevation of both ends, horizontal length along the pipe's current bearing (start fixed, end
+            moved), and resizing to the part size closest to a requested inner diameter via
+            <c>Pipe.ResizeByInnerDiameterOrWidth</c>. The change list and the full pipe state are read
+            back into the immutable outcome.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeUpdateRepository.#ctor(Civil3D.Domain.Data.IAutodeskDocumentContext)">
+            <summary>Creates the repository over the document context.</summary>
+            <param name="context">Resolves the active drawing database.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.AutodeskPipeUpdateRepository.Update(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.UpdatePipeSpecification)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Data.IPipeDataSource">
+            <summary>
+            The Autodesk seam for the pipe-networks discipline. Reads every network (and its parts) once
+            inside a single read-only transaction and returns immutable DTOs; never exposes Autodesk objects.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Data.IPipeDataSource.ReadAll(System.Threading.CancellationToken)">
+            <summary>Reads all pipe networks in the active drawing exactly once and materializes them.</summary>
+            <param name="cancellationToken">Cooperative cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkOutcome">
+            <summary>
+            The outcome of a pipe-network creation performed by a write repository: the network identity
+            plus the parts list and the families that were (or could not be) added. Autodesk-free;
+            produced inside the write transaction.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkOutcome.NetworkId">
+            <summary>Stable numeric id of the created network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkOutcome.Name">
+            <summary>The network name (may be adjusted by Civil 3D for uniqueness).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkOutcome.PartsListName">
+            <summary>Name of the parts list assigned to the network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkOutcome.FamiliesAdded">
+            <summary>Catalog descriptions of the pipe part families actually added to the parts list.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkOutcome.FamiliesFailed">
+            <summary>Requested materials whose part families could not be added from the catalog.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkResult">
+            <summary>
+            Immutable outcome of a create-pipe-network command. Autodesk-free and serializable; the tool
+            layer maps it directly to the protocol response.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkResult.NetworkId">
+            <summary>Stable numeric id of the created network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkResult.Name">
+            <summary>The network name (may be adjusted by Civil 3D for uniqueness).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkResult.Description">
+            <summary>The network description, when one was set.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkResult.PartsListName">
+            <summary>Name of the parts list assigned to the network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkResult.FamiliesAdded">
+            <summary>Catalog descriptions of the pipe part families actually added to the parts list.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkResult.FamiliesFailed">
+            <summary>Requested materials whose part families could not be added from the catalog.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkResult.Success">
+            <summary>True when the network was created (always true on a successful command).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkResult.TimestampUtc">
+            <summary>UTC timestamp of the creation.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkSpecification">
+            <summary>
+            Autodesk-free description of a pipe network to create, resolved by the tool layer from the
+            request: the network name, an optional description, an optional parts-list name, and the
+            human-readable pipe materials whose part families should be added to the parts list. Consumed
+            by <c>ICreatePipeNetworkService</c> and <c>IPipeNetworkCreateRepository</c>.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkSpecification.Name">
+            <summary>Name of the pipe network to create. Must not already exist in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkSpecification.Description">
+            <summary>Optional free-text description to set on the network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkSpecification.PartsListName">
+            <summary>
+            Name of the parts list to use (created when it does not exist); when blank, a parts list
+            derived from the network name is created.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkSpecification.Materials">
+            <summary>
+            Human-readable pipe materials (for example "HDPE", "PVC", "Concrete") whose part families
+            are added to the parts list from the installed Civil 3D pipe catalog. Materials without a
+            matching catalog family are skipped and reported in the outcome.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkSpecification.SizesMm">
+            <summary>
+            Nominal inner diameters (millimetres) to add as sizes to every added pipe part family, so
+            <c>create_pipe</c> can snap to them. Empty adds no sizes (the tool layer supplies a sensible
+            default range when the request omits them, because a family without sizes cannot be used by
+            <c>create_pipe</c>).
+            </summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome">
+            <summary>
+            The outcome of a pipe creation performed by a write repository: everything read back from the
+            newly created Autodesk part. Autodesk-free; produced inside the write transaction.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.PipeId">
+            <summary>Stable numeric id of the created pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.Name">
+            <summary>The auto-generated pipe name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.NetworkId">
+            <summary>Stable numeric id of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.NetworkName">
+            <summary>Name of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.PartFamilyName">
+            <summary>Description of the matched pipe part family.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.PartSizeName">
+            <summary>Name of the selected part size.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.Material">
+            <summary>The part's material, or <see langword="null"/> when not set.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.InnerDiameterOrWidth">
+            <summary>Inner diameter or width, in drawing units (meters).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.OuterDiameterOrWidth">
+            <summary>Outer diameter or width, in drawing units (meters).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.StartEasting">
+            <summary>Start point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.StartNorthing">
+            <summary>Start point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.StartElevation">
+            <summary>Start point elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.EndEasting">
+            <summary>End point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.EndNorthing">
+            <summary>End point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.EndElevation">
+            <summary>End point elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeOutcome.Length3D">
+            <summary>Center-to-center 3D length of the pipe.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.CreatePipeResult">
+            <summary>
+            Immutable outcome of a create-pipe command. Autodesk-free and serializable; the tool layer
+            maps it directly to the protocol response.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.PipeId">
+            <summary>Stable numeric id of the created pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.Name">
+            <summary>The auto-generated pipe name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.NetworkId">
+            <summary>Stable numeric id of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.NetworkName">
+            <summary>Name of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.PartFamilyName">
+            <summary>Description of the matched pipe part family.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.PartSizeName">
+            <summary>Name of the selected part size.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.Material">
+            <summary>The part's material, or <see langword="null"/> when not set.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.InnerDiameterOrWidth">
+            <summary>Inner diameter or width, in drawing units (meters).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.OuterDiameterOrWidth">
+            <summary>Outer diameter or width, in drawing units (meters).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.StartEasting">
+            <summary>Start point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.StartNorthing">
+            <summary>Start point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.StartElevation">
+            <summary>Start point elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.EndEasting">
+            <summary>End point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.EndNorthing">
+            <summary>End point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.EndElevation">
+            <summary>End point elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.Length3D">
+            <summary>Center-to-center 3D length of the pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.Success">
+            <summary>True when the pipe was created (always true on a successful command).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeResult.TimestampUtc">
+            <summary>UTC timestamp of the creation.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification">
+            <summary>
+            Autodesk-free description of a pipe to create, resolved by the tool layer from the request:
+            a target network, a search string used to resolve the pipe part family from that network's
+            parts list, a nominal diameter, and start/end points. Consumed by <c>ICreatePipeService</c>
+            and <c>IPipeCreateRepository</c>.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.NetworkName">
+            <summary>Name of the existing pipe network to add the pipe to.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.PartFamilyMatch">
+            <summary>
+            Text matched (case-insensitive, substring) against the description of every pipe part
+            family already assigned to the network's parts list. Must match exactly one family.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.DiameterMm">
+            <summary>Target nominal/inner diameter in millimeters; snapped to the closest available size.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.StartEasting">
+            <summary>Start point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.StartNorthing">
+            <summary>Start point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.StartElevation">
+            <summary>Start point elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.EndEasting">
+            <summary>End point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.EndNorthing">
+            <summary>End point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.EndElevation">
+            <summary>End point elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.Description">
+            <summary>Optional free-text description to set on the created pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.FallbackMatch">
+            <summary>
+            Optional relaxed match text (usually the bare material, for example "HDPE") retried when
+            the strict <see cref="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.PartFamilyMatch"/> matches no family — so material/rating prompts
+            such as "HDPE SDR17 PN10" still resolve when the drawing's catalog names families without
+            the rating (for example "HDPE Pipe SI"). Never set for explicit user-supplied matches.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.Material">
+            <summary>
+            The bare pipe material (for example "HDPE", "PVC", "Ductile Iron"), when the caller
+            supplied one; drives material-aware SDR/PN rating validation.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.Sdr">
+            <summary>Standard Dimension Ratio (for example "17"), when the material is SDR-rated.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification.PressureClassBar">
+            <summary>Nominal pressure class in bar (for example 10 for PN10), when the material is pressure-rated.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.DeletePipeOutcome">
+            <summary>
+            The outcome of a pipe deletion performed by a write repository: the identity of the deleted
+            pipe (read back before it was erased) and its owning network. Autodesk-free; produced inside
+            the write transaction.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeOutcome.PipeId">
+            <summary>Stable numeric id of the deleted pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeOutcome.Name">
+            <summary>The deleted pipe name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeOutcome.NetworkId">
+            <summary>Stable numeric id of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeOutcome.NetworkName">
+            <summary>Name of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeOutcome.PartFamilyName">
+            <summary>Description of the pipe part family (read before deletion).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeOutcome.PartSizeName">
+            <summary>Name of the selected part size (read before deletion).</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.DeletePipeResult">
+            <summary>
+            Immutable outcome of a delete-pipe command. Autodesk-free and serializable; the tool layer
+            maps it directly to the protocol response.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeResult.PipeId">
+            <summary>Stable numeric id of the deleted pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeResult.Name">
+            <summary>The deleted pipe name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeResult.NetworkId">
+            <summary>Stable numeric id of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeResult.NetworkName">
+            <summary>Name of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeResult.PartFamilyName">
+            <summary>Description of the pipe part family (read before deletion).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeResult.PartSizeName">
+            <summary>Name of the selected part size (read before deletion).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeResult.Success">
+            <summary>True when the pipe was deleted (always true on a successful command).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeResult.DeletedAtUtc">
+            <summary>UTC timestamp of the deletion.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.DeletePipeSpecification">
+            <summary>
+            Autodesk-free description of a pipe to delete, resolved by the tool layer from the request:
+            the stable numeric id of the pipe to remove from its network.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.DeletePipeSpecification.PipeId">
+            <summary>
+            Stable numeric id of the pipe to delete, as returned by <c>create_pipe</c> or
+            <c>list_pipe_networks</c>.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.PipeInfo">
+            <summary>
+            Immutable read-only snapshot of a pipe within a pipe network.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeInfo.Id">
+            <summary>Stable numeric id derived from the pipe's database handle.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeInfo.Name">
+            <summary>The pipe name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeInfo.Description">
+            <summary>The pipe description, or <see langword="null"/> when empty.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeInfo.NetworkId">
+            <summary>Id of the network that owns the pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeInfo.StartStation">
+            <summary>The station at the start of the pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeInfo.EndStation">
+            <summary>The station at the end of the pipe.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.PipeNetworkCollection">
+            <summary>
+            Immutable collection of <see cref="T:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo"/> returned by pipe repositories.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Dtos.PipeNetworkCollection.#ctor(System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo})">
+            <summary>
+            Immutable collection of <see cref="T:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo"/> returned by pipe repositories.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeNetworkCollection.Count">
+            <summary>The number of networks in the collection.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeNetworkCollection.IsEmpty">
+            <summary>True when the collection contains no networks.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo">
+            <summary>
+            Immutable read-only snapshot of a Civil 3D pipe network, including its parts.
+            Contains only serializable types; parts are referenced by id.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo.Id">
+            <summary>Stable numeric id derived from the network's database handle.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo.Name">
+            <summary>The network name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo.Description">
+            <summary>The network description, or <see langword="null"/> when empty.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo.PartsListName">
+            <summary>The parts list used by the network, or <see langword="null"/> when none.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo.Pipes">
+            <summary>The pipes in the network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo.Structures">
+            <summary>The structures in the network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo.PipeCount">
+            <summary>The number of pipes in the network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.PipeNetworkInfo.StructureCount">
+            <summary>The number of structures in the network.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.StructureInfo">
+            <summary>
+            Immutable read-only snapshot of a structure within a pipe network.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.StructureInfo.Id">
+            <summary>Stable numeric id derived from the structure's database handle.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.StructureInfo.Name">
+            <summary>The structure name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.StructureInfo.Description">
+            <summary>The structure description, or <see langword="null"/> when empty.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.StructureInfo.NetworkId">
+            <summary>Id of the network that owns the structure.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.StructureInfo.Easting">
+            <summary>The structure insertion easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.StructureInfo.Northing">
+            <summary>The structure insertion northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.StructureInfo.RimElevation">
+            <summary>The rim elevation of the structure.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.StructureInfo.SumpElevation">
+            <summary>The sump elevation of the structure.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome">
+            <summary>
+            The outcome of a pipe update performed by a write repository: everything read back from the
+            modified Autodesk part, plus the list of changes that were applied. Autodesk-free; produced
+            inside the write transaction.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.PipeId">
+            <summary>Stable numeric id of the updated pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.Name">
+            <summary>The pipe name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.NetworkId">
+            <summary>Stable numeric id of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.NetworkName">
+            <summary>Name of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.PartFamilyName">
+            <summary>Description of the pipe part family.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.PartSizeName">
+            <summary>Name of the selected part size.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.Material">
+            <summary>The part's material, or <see langword="null"/> when not set.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.InnerDiameterOrWidth">
+            <summary>Inner diameter or width, in drawing units (meters).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.OuterDiameterOrWidth">
+            <summary>Outer diameter or width, in drawing units (meters).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.StartEasting">
+            <summary>Start point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.StartNorthing">
+            <summary>Start point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.StartElevation">
+            <summary>Start point elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.EndEasting">
+            <summary>End point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.EndNorthing">
+            <summary>End point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.EndElevation">
+            <summary>End point elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.Length3D">
+            <summary>Center-to-center 3D length of the pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeOutcome.ChangesApplied">
+            <summary>The changes that were applied (for example "elevation", "length", "diameter").</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult">
+            <summary>
+            Immutable outcome of an update-pipe command. Autodesk-free and serializable; the tool layer
+            maps it directly to the protocol response.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.PipeId">
+            <summary>Stable numeric id of the updated pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.Name">
+            <summary>The pipe name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.NetworkId">
+            <summary>Stable numeric id of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.NetworkName">
+            <summary>Name of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.PartFamilyName">
+            <summary>Description of the pipe part family.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.PartSizeName">
+            <summary>Name of the selected part size.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.Material">
+            <summary>The part's material, or <see langword="null"/> when not set.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.InnerDiameterOrWidth">
+            <summary>Inner diameter or width, in drawing units (meters).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.OuterDiameterOrWidth">
+            <summary>Outer diameter or width, in drawing units (meters).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.StartEasting">
+            <summary>Start point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.StartNorthing">
+            <summary>Start point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.StartElevation">
+            <summary>Start point elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.EndEasting">
+            <summary>End point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.EndNorthing">
+            <summary>End point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.EndElevation">
+            <summary>End point elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.Length3D">
+            <summary>Center-to-center 3D length of the pipe.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.ChangesApplied">
+            <summary>The changes that were applied (for example "elevation", "length", "diameter").</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.Success">
+            <summary>True when the pipe was updated (always true on a successful command).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeResult.TimestampUtc">
+            <summary>UTC timestamp of the update.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Dtos.UpdatePipeSpecification">
+            <summary>
+            Autodesk-free description of an update applied to an existing pipe, resolved by the tool layer
+            from the request: the stable pipe id plus the optional changes (elevation of both ends,
+            horizontal length along the pipe's current bearing, and inner diameter). At least one change
+            must be set — enforced by the structural validator.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeSpecification.PipeId">
+            <summary>Stable numeric id of the pipe to update.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeSpecification.ElevationMeters">
+            <summary>
+            When set, both the start and end elevation are set to this value (the pipe runs
+            horizontally at the new elevation).
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeSpecification.LengthMeters">
+            <summary>
+            When set, the end point is moved along the pipe's current horizontal bearing so the
+            center-to-center length becomes this value; the start point stays fixed and the end
+            elevation is preserved.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Pipes.Dtos.UpdatePipeSpecification.DiameterMm">
+            <summary>
+            When set, the pipe is resized to the available part size closest to this nominal inner
+            diameter (millimetres).
+            </summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Materials.PipeRatingMode">
+            <summary>
+            How a pipe material is rated. Thermoplastic pipes (HDPE, PVC) are rated by both the Standard
+            Dimension Ratio (SDR) and the nominal pressure class (PN); rigid metal pipes (Ductile Iron)
+            are rated by PN pressure class only; gravity and rigid concrete pipes (RCP, corrugated
+            metal) have no SDR/PN rating at all.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Domain.Pipes.Materials.PipeRatingMode.SdrAndPn">
+            <summary>Rated by both Standard Dimension Ratio (SDR) and nominal pressure class (PN).</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Pipes.Materials.PipeRatingMode.PressureClassOnly">
+            <summary>Rated by nominal pressure class (PN) only; SDR does not apply.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Pipes.Materials.PipeRatingMode.None">
+            <summary>Neither SDR nor PN applies.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Materials.PipeMaterialInfo">
+            <summary>
+            Domain knowledge about a pipe material: the catalog family-description variants used to add
+            its part family to a parts list, and the SDR values / PN pressure classes (bar) that are
+            standard for it. Autodesk-free; the single source of truth shared by the create-pipe-network
+            repository (family resolution) and the create-pipe service (rating validation).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Materials.PipeMaterialInfo.#ctor(System.String,System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String},Civil3D.Domain.Pipes.Materials.PipeRatingMode,System.Collections.Generic.IReadOnlyList{System.Double},System.Collections.Generic.IReadOnlyList{System.Double})">
+            <summary>
+            Domain knowledge about a pipe material: the catalog family-description variants used to add
+            its part family to a parts list, and the SDR values / PN pressure classes (bar) that are
+            standard for it. Autodesk-free; the single source of truth shared by the create-pipe-network
+            repository (family resolution) and the create-pipe service (rating validation).
+            </summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Materials.PipeMaterials">
+            <summary>
+            The catalog of pipe materials supported by the editing tools. Lookups are case-insensitive
+            and accept both the canonical material name and its aliases (for example "RCP" resolves to
+            the Concrete entry). Unknown materials fall back to a generic "&lt;material&gt; Pipe SI" /
+            "&lt;material&gt; Pipe" family description and skip rating validation, so custom catalogs
+            keep working.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Domain.Pipes.Materials.PipeMaterials.All">
+            <summary>The supported materials and their catalog variants / rating systems.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Materials.PipeMaterials.Resolve(System.String)">
+            <summary>
+            Resolves a material name or alias to its catalog entry, or null when unknown.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Materials.PipeMaterials.CatalogVariants(System.String)">
+            <summary>
+            Returns the catalog family-description variants to try for a material: the known map
+            first (aliases such as RCP included), then a generic "&lt;material&gt; Pipe SI" /
+            "&lt;material&gt; Pipe" fallback so unknown materials still resolve when the catalog
+            names them that way.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Repositories.IPipeCreateRepository">
+            <summary>
+            Write seam for creating pipes. The pipeline hands the active <see cref="T:Civil3D.Domain.Commands.Transactions.IWriteTransaction"/>
+            (already begun and document-locked); the Autodesk implementation opens the target network,
+            resolves the pipe part family and size from its parts list, and adds the pipe. Throws
+            <see cref="T:Civil3D.Domain.Errors.DomainException"/> on failure (network not found, no or
+            ambiguous part family match, transaction failure).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.IPipeCreateRepository.Create(Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Int64,Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification)">
+            <summary>Creates a pipe in the network with the given id.</summary>
+            <param name="transaction">The active write transaction.</param>
+            <param name="networkId">Stable numeric id of the target network.</param>
+            <param name="specification">The pipe to create.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Repositories.IPipeDeleteRepository">
+            <summary>
+            Write seam for deleting an existing pipe. The pipeline hands the active
+            <see cref="T:Civil3D.Domain.Commands.Transactions.IWriteTransaction"/> (already begun and document-locked); the Autodesk
+            implementation opens the pipe by its stable numeric id, reads its identity back, and erases
+            it. Throws <see cref="T:Civil3D.Domain.Errors.DomainException"/> on failure (pipe not found,
+            Civil 3D rejected the erasure, transaction failure).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.IPipeDeleteRepository.Delete(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.DeletePipeSpecification)">
+            <summary>Deletes the pipe with the given id and returns its identity read back.</summary>
+            <param name="transaction">The active write transaction.</param>
+            <param name="specification">The pipe to delete.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Repositories.IPipeNetworkCreateRepository">
+            <summary>
+            Write seam for creating pipe networks. The pipeline hands the active
+            <see cref="T:Civil3D.Domain.Commands.Transactions.IWriteTransaction"/> (already begun and document-locked); the Autodesk
+            implementation creates the parts list (adding the requested material families from the
+            installed pipe catalog) and the network, then assigns the parts list to the network. Throws
+            <see cref="T:Civil3D.Domain.Errors.DomainException"/> on failure.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.IPipeNetworkCreateRepository.Create(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkSpecification)">
+            <summary>Creates the pipe network described by <paramref name="specification"/>.</summary>
+            <param name="transaction">The active write transaction.</param>
+            <param name="specification">The network to create.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Repositories.IPipeRepository">
+            <summary>
+            Read-only repository for pipe networks and their parts. Methods either return immutable DTOs
+            or throw <see cref="T:Civil3D.Domain.Errors.DomainException"/>. No method edits the drawing.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.IPipeRepository.GetAll">
+            <summary>Returns all pipe networks in the active drawing, read once.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.IPipeRepository.GetByName(System.String)">
+            <summary>Returns the network with the given name (case-insensitive) or throws <c>EntityNotFound</c>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.IPipeRepository.GetById(System.Int64)">
+            <summary>Returns the network with the given id or throws <c>EntityNotFound</c>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.IPipeRepository.Exists(System.String)">
+            <summary>Returns true when a network with the given name exists (case-insensitive).</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.IPipeRepository.Count">
+            <summary>Returns the number of pipe networks in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.IPipeRepository.Query(Civil3D.Domain.Query.QueryRequest)">
+            <summary>Executes a paged, filtered and sorted query against the active drawing.</summary>
+            <param name="request">The query request (filters, sorts, paging, field selection).</param>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Repositories.IPipeUpdateRepository">
+            <summary>
+            Write seam for updating an existing pipe. The pipeline hands the active
+            <see cref="T:Civil3D.Domain.Commands.Transactions.IWriteTransaction"/> (already begun and document-locked); the Autodesk
+            implementation opens the pipe by its stable numeric id and applies the requested geometry and
+            size changes. Throws <see cref="T:Civil3D.Domain.Errors.DomainException"/> on failure (pipe not
+            found, Civil 3D rejected the change, transaction failure).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.IPipeUpdateRepository.Update(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.UpdatePipeSpecification)">
+            <summary>Applies the requested changes to the pipe with the given id.</summary>
+            <param name="transaction">The active write transaction.</param>
+            <param name="specification">The changes to apply.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Repositories.PipeRepository">
+            <summary>
+            Read-only pipe network repository. Delegates the Autodesk read to an
+            <see cref="T:Civil3D.Domain.Pipes.Data.IPipeDataSource"/> (one read-only transaction per call) and applies the standard
+            repository exception handling.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.PipeRepository.#ctor(Civil3D.Domain.Pipes.Data.IPipeDataSource)">
+            <summary>Creates the repository over the given data source.</summary>
+            <param name="dataSource">The pipe data source (Autodesk implementation in production, a fake in tests).</param>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.PipeRepository.GetAll">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.PipeRepository.GetByName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.PipeRepository.GetById(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.PipeRepository.Exists(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.PipeRepository.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Repositories.PipeRepository.Query(Civil3D.Domain.Query.QueryRequest)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Services.CreatePipeNetworkService">
+            <summary>
+            Create-pipe-network orchestration: confirms the name is free (via the read repository, so a
+            duplicate fails with the standard <c>DuplicateName</c> before any Autodesk write is attempted),
+            invokes the write repository inside the active transaction, and raises the <c>NetworkCreated</c>
+            domain event. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.CreatePipeNetworkService.#ctor(Civil3D.Domain.Pipes.Repositories.IPipeRepository,Civil3D.Domain.Pipes.Repositories.IPipeNetworkCreateRepository,Civil3D.Domain.Commands.IDomainEventDispatcher)">
+            <summary>Creates the service.</summary>
+            <param name="read">The read-only pipe network repository.</param>
+            <param name="write">The pipe network create write repository.</param>
+            <param name="events">The domain event dispatcher.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.CreatePipeNetworkService.Create(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkSpecification,Civil3D.Domain.Commands.ICommandExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Services.CreatePipeService">
+            <summary>
+            Create-pipe orchestration for pipe networks: confirms the target network exists (via the
+            read repository, so a missing network fails with the standard <c>EntityNotFound</c> before any
+            Autodesk write is attempted), invokes the write repository inside the active transaction, and
+            raises the <c>PartCreated</c> domain event. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.CreatePipeService.#ctor(Civil3D.Domain.Pipes.Repositories.IPipeRepository,Civil3D.Domain.Pipes.Repositories.IPipeCreateRepository,Civil3D.Domain.Commands.IDomainEventDispatcher)">
+            <summary>Creates the service.</summary>
+            <param name="read">The read-only pipe network repository.</param>
+            <param name="write">The pipe create write repository.</param>
+            <param name="events">The domain event dispatcher.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.CreatePipeService.Create(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification,Civil3D.Domain.Commands.ICommandExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.CreatePipeService.ValidateRating(Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification)">
+            <summary>
+            Rejects SDR/PN values that are not standard for the requested material — for example an
+            SDR on a Ductile Iron pipe (rigid pipes are rated by PN pressure class only) or SDR 99 on
+            HDPE. Unknown materials skip validation and keep the text-match resolution behaviour, so
+            custom catalogs are unaffected.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Services.DeletePipeService">
+            <summary>
+            Delete-pipe orchestration: invokes the write repository inside the active transaction (the
+            repository resolves the pipe by id and throws <c>EntityNotFound</c> when it is missing,
+            before anything is erased) and raises the <c>PartDeleted</c> domain event. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.DeletePipeService.#ctor(Civil3D.Domain.Pipes.Repositories.IPipeDeleteRepository,Civil3D.Domain.Commands.IDomainEventDispatcher)">
+            <summary>Creates the service.</summary>
+            <param name="write">The pipe delete write repository.</param>
+            <param name="events">The domain event dispatcher.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.DeletePipeService.Delete(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.DeletePipeSpecification,Civil3D.Domain.Commands.ICommandExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Services.ICreatePipeNetworkService">
+            <summary>
+            Create-pipe-network orchestration: validates the name is free, invokes the write repository
+            inside the active transaction, and raises the <c>NetworkCreated</c> domain event. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.ICreatePipeNetworkService.Create(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkSpecification,Civil3D.Domain.Commands.ICommandExecutionContext)">
+            <summary>Creates the pipe network described by <paramref name="specification"/> inside the active write transaction.</summary>
+            <param name="transaction">The active write transaction (document-locked).</param>
+            <param name="specification">The network to create.</param>
+            <param name="context">Per-command execution context.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Services.ICreatePipeService">
+            <summary>
+            Create-pipe orchestration: validates the target network exists, invokes the write repository
+            inside the active transaction, and raises the <c>PartCreated</c> domain event. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.ICreatePipeService.Create(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.CreatePipeSpecification,Civil3D.Domain.Commands.ICommandExecutionContext)">
+            <summary>Creates the pipe described by <paramref name="specification"/> inside the active write transaction.</summary>
+            <param name="transaction">The active write transaction (document-locked).</param>
+            <param name="specification">The pipe to create.</param>
+            <param name="context">Per-command execution context.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Services.IDeletePipeService">
+            <summary>
+            Delete-pipe orchestration: invokes the write repository inside the active transaction and
+            raises the <c>PartDeleted</c> domain event. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.IDeletePipeService.Delete(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.DeletePipeSpecification,Civil3D.Domain.Commands.ICommandExecutionContext)">
+            <summary>Deletes the pipe described by <paramref name="specification"/> inside the active write transaction.</summary>
+            <param name="transaction">The active write transaction (document-locked).</param>
+            <param name="specification">The pipe to delete.</param>
+            <param name="context">Per-command execution context.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Services.IPipeService">
+            <summary>
+            Business-facing read-only pipe network queries. A missing entity is a <see langword="null"/>
+            return value; other domain errors propagate for the caller to map further.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.IPipeService.GetAll">
+            <summary>Returns all pipe networks in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.IPipeService.GetByName(System.String)">
+            <summary>Returns the network with the given name (case-insensitive), or <see langword="null"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.IPipeService.GetById(System.Int64)">
+            <summary>Returns the network with the given id, or <see langword="null"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.IPipeService.Exists(System.String)">
+            <summary>Returns true when a network with the given name exists (case-insensitive).</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.IPipeService.Count">
+            <summary>Returns the number of pipe networks in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.IPipeService.Query(Civil3D.Domain.Query.QueryRequest)">
+            <summary>Executes a paged, filtered and sorted query against the active drawing.</summary>
+            <param name="request">The query request (filters, sorts, paging, field selection).</param>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Services.IUpdatePipeService">
+            <summary>
+            Update-pipe orchestration: invokes the write repository inside the active transaction and
+            raises the <c>PartUpdated</c> domain event. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.IUpdatePipeService.Update(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.UpdatePipeSpecification,Civil3D.Domain.Commands.ICommandExecutionContext)">
+            <summary>Applies the changes described by <paramref name="specification"/> inside the active write transaction.</summary>
+            <param name="transaction">The active write transaction (document-locked).</param>
+            <param name="specification">The changes to apply.</param>
+            <param name="context">Per-command execution context.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Services.PipeService">
+            <summary>
+            Pipe network service: thin orchestration over <see cref="T:Civil3D.Domain.Pipes.Repositories.IPipeRepository"/> with the standard
+            domain error translation (<c>EntityNotFound</c> becomes <see langword="null"/>).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.PipeService.#ctor(Civil3D.Domain.Pipes.Repositories.IPipeRepository)">
+            <summary>Creates the service over the repository.</summary>
+            <param name="repository">The pipe repository.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.PipeService.GetAll">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.PipeService.GetByName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.PipeService.GetById(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.PipeService.Exists(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.PipeService.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.PipeService.Query(Civil3D.Domain.Query.QueryRequest)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Pipes.Services.UpdatePipeService">
+            <summary>
+            Update-pipe orchestration: invokes the write repository inside the active transaction (the
+            repository resolves the pipe by id and throws <c>EntityNotFound</c> when it is missing, before
+            any change is applied) and raises the <c>PartUpdated</c> domain event. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.UpdatePipeService.#ctor(Civil3D.Domain.Pipes.Repositories.IPipeUpdateRepository,Civil3D.Domain.Commands.IDomainEventDispatcher)">
+            <summary>Creates the service.</summary>
+            <param name="write">The pipe update write repository.</param>
+            <param name="events">The domain event dispatcher.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Pipes.Services.UpdatePipeService.Update(Civil3D.Domain.Commands.Transactions.IWriteTransaction,Civil3D.Domain.Pipes.Dtos.UpdatePipeSpecification,Civil3D.Domain.Commands.ICommandExecutionContext)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

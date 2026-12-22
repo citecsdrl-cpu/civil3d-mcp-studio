@@ -1,0 +1,471 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Health</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Health.Analysis.HealthAnalysisResult">
+            <summary>
+            The analyzer output: findings, per-category roll-ups, top-level recommendations and the
+            severity statistics. Immutable; produced by <see cref="M:Civil3D.Tools.Health.Analysis.HealthAnalyzer.Analyze(Civil3D.Tools.Health.Analysis.HealthData,Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions)"/>.
+            </summary>
+            <param name="Issues">The findings, ordered by severity then code.</param>
+            <param name="Categories">Per-category severity roll-ups.</param>
+            <param name="Recommendations">Top-level recommendations.</param>
+            <param name="Statistics">Severity roll-up plus the inspected object count.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Analysis.HealthAnalysisResult.#ctor(System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Health.Dtos.HealthIssue},System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Health.Dtos.HealthCategory},System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Health.Dtos.HealthRecommendation},Civil3D.Tools.Health.Dtos.HealthStatistics)">
+            <summary>
+            The analyzer output: findings, per-category roll-ups, top-level recommendations and the
+            severity statistics. Immutable; produced by <see cref="M:Civil3D.Tools.Health.Analysis.HealthAnalyzer.Analyze(Civil3D.Tools.Health.Analysis.HealthData,Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions)"/>.
+            </summary>
+            <param name="Issues">The findings, ordered by severity then code.</param>
+            <param name="Categories">Per-category severity roll-ups.</param>
+            <param name="Recommendations">Top-level recommendations.</param>
+            <param name="Statistics">Severity roll-up plus the inspected object count.</param>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthAnalysisResult.Issues">
+            <summary>The findings, ordered by severity then code.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthAnalysisResult.Categories">
+            <summary>Per-category severity roll-ups.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthAnalysisResult.Recommendations">
+            <summary>Top-level recommendations.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthAnalysisResult.Statistics">
+            <summary>Severity roll-up plus the inspected object count.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Analysis.HealthAnalyzer">
+            <summary>
+            Pure, Autodesk-free analysis engine for the drawing health report. Turns a materialized
+            <see cref="T:Civil3D.Tools.Health.Analysis.HealthData"/> snapshot into findings (empty collections, duplicate names, missing
+            descriptions, orphaned references, missing styles, unused styles, large collections, locked
+            points, drawing state), category roll-ups, top-level recommendations and severity statistics.
+            The class holds no state — every rule is a static method — so it is trivially testable.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Analysis.HealthAnalyzer.Analyze(Civil3D.Tools.Health.Analysis.HealthData,Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions)">
+            <summary>Runs every rule over the given data.</summary>
+            <param name="data">The materialized drawing and domain data.</param>
+            <param name="options">Optional thresholds; defaults apply when omitted.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions">
+            <summary>
+            Tunable thresholds for <see cref="T:Civil3D.Tools.Health.Analysis.HealthAnalyzer"/>. All values have conservative defaults so
+            the analyzer behaves predictably out of the box; future versions may surface these through the
+            tool input.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions.Default">
+            <summary>The default options.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions.LargeDrawingEntityThreshold">
+            <summary>Total entity count at or above which the drawing is flagged as large (default 100,000).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions.LargeModelSpaceEntityThreshold">
+            <summary>Model space entity count at or above which model space is flagged as dense (default 50,000).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions.LargeSurfacePointThreshold">
+            <summary>Surface point count at or above which the surface is flagged as large (default 500,000).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions.LargeCogoPointThreshold">
+            <summary>COGO point count at or above which the point collection is flagged as large (default 10,000).</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Analysis.HealthData">
+            <summary>
+            Immutable snapshot of everything the health analyzer inspects: the active drawing, the
+            lightweight drawing statistics and the materialized domain collections. Produced by the
+            workflow's collection steps and consumed by <see cref="T:Civil3D.Tools.Health.Analysis.HealthAnalyzer"/>. Contains no Autodesk
+            types.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthData.Drawing">
+            <summary>The active drawing snapshot.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthData.Statistics">
+            <summary>The lightweight drawing statistics; null when unavailable.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthData.Alignments">
+            <summary>All alignments in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthData.Surfaces">
+            <summary>All surfaces in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthData.Profiles">
+            <summary>All profiles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthData.Corridors">
+            <summary>All corridors in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthData.PipeNetworks">
+            <summary>All pipe networks in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthData.CogoPoints">
+            <summary>All COGO points in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthData.Styles">
+            <summary>All styles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Analysis.HealthData.ObjectCount">
+            <summary>The total number of domain objects inspected.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Dtos.DrawingHealthReport">
+            <summary>
+            The <c>drawing_health_report</c> result: a read-only health summary of the active drawing,
+            combining drawing identity, lightweight drawing statistics, analysis findings and
+            recommendations. Entirely immutable and Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.DrawingName">
+            <summary>The file name of the inspected drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.DrawingPath">
+            <summary>The full path of the inspected drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.DrawingVersion">
+            <summary>The DWG file format version, for example <c>AC1032</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.Civil3DVersion">
+            <summary>The host Civil 3D version, for example <c>25.0</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.IsModified">
+            <summary>True when the drawing contains unsaved changes.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.IsReadOnly">
+            <summary>True when the drawing file is read-only.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.CurrentLayout">
+            <summary>The name of the currently active layout.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.DatabaseFingerprint">
+            <summary>A stable fingerprint of the database content, for change detection.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.Statistics">
+            <summary>The lightweight drawing statistics (layer, block, xref, entity and table counts).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.Health">
+            <summary>The severity roll-up of the findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.Categories">
+            <summary>Per-category severity roll-ups.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.Issues">
+            <summary>The findings, ordered by severity then code.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.Recommendations">
+            <summary>Top-level recommendations summarising the state of the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.DrawingHealthReport.Execution">
+            <summary>Timing and step accounting for the workflow run.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Dtos.HealthCategory">
+            <summary>
+            Aggregated severity counts for one finding category (for example <c>Alignments</c> or
+            <c>Corridors</c>). Produced by the analyzer so callers can drill into the report by category.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthCategory.Name">
+            <summary>The category name, matching <see cref="P:Civil3D.Tools.Health.Dtos.HealthIssue.Category"/>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthCategory.TotalIssues">
+            <summary>The number of findings in this category.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthCategory.InformationCount">
+            <summary>The number of information findings in this category.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthCategory.WarningCount">
+            <summary>The number of warning findings in this category.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthCategory.ErrorCount">
+            <summary>The number of error findings in this category.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthCategory.CriticalCount">
+            <summary>The number of critical findings in this category.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Dtos.HealthIssue">
+            <summary>
+            A single health finding. Each issue carries a stable machine-readable <see cref="P:Civil3D.Tools.Health.Dtos.HealthIssue.Code"/>, a
+            severity, a category, a human-readable description and the guidance triad (reason, suggested
+            action, related object) plus optional secondary recommendations. Immutable and serializable.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthIssue.Code">
+            <summary>Stable machine-readable finding code, for example <c>ORPHANED_CORRIDOR</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthIssue.Severity">
+            <summary>The severity of the finding.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthIssue.Category">
+            <summary>The category this finding belongs to (for example <c>Corridors</c>).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthIssue.Description">
+            <summary>Human-readable description of the finding.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthIssue.Reason">
+            <summary>Why the finding matters.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthIssue.SuggestedAction">
+            <summary>What the user should do about it.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthIssue.RelatedObject">
+            <summary>The related object name, when the finding targets a specific object.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthIssue.Recommendations">
+            <summary>Optional secondary recommendations; an empty list when none apply.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Dtos.HealthRecommendation">
+            <summary>
+            A recommended action surfaced by the health report. Top-level recommendations summarise the
+            state of the drawing; individual findings carry their own <see cref="T:Civil3D.Tools.Health.Dtos.HealthIssue"/> guidance.
+            Contains only serializable types; no Autodesk references.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthRecommendation.Description">
+            <summary>A concise description of the recommendation.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthRecommendation.Reason">
+            <summary>Why this recommendation exists.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthRecommendation.SuggestedAction">
+            <summary>The concrete action to take.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthRecommendation.RelatedObject">
+            <summary>The related object name, when the recommendation targets a specific object.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Dtos.HealthSeverity">
+            <summary>
+            Severity of a health finding, ordered from benign observation to blocking problem. The report
+            rolls counts up by severity so callers can prioritise work.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.Health.Dtos.HealthSeverity.Information">
+            <summary>Informational observation; no action required.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Health.Dtos.HealthSeverity.Warning">
+            <summary>Potential data-quality issue worth reviewing.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Health.Dtos.HealthSeverity.Error">
+            <summary>Definite problem that should be fixed.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Health.Dtos.HealthSeverity.Critical">
+            <summary>Problem likely to affect downstream production use.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Dtos.HealthStatistics">
+            <summary>
+            Severity roll-up of the findings plus the total number of domain objects inspected, so callers
+            can gauge both the volume of problems and the size of the drawing's object population.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthStatistics.TotalIssues">
+            <summary>The total number of findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthStatistics.InformationCount">
+            <summary>The number of information findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthStatistics.WarningCount">
+            <summary>The number of warning findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthStatistics.ErrorCount">
+            <summary>The number of error findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthStatistics.CriticalCount">
+            <summary>The number of critical findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.HealthStatistics.ObjectCount">
+            <summary>The total number of domain objects inspected across all collections.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Dtos.WorkflowExecutionSummary">
+            <summary>
+            Timing and step accounting for the workflow run that produced the report.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.WorkflowExecutionSummary.WorkflowName">
+            <summary>The workflow name, <c>drawing.health.report</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.WorkflowExecutionSummary.StartedAtUtc">
+            <summary>UTC timestamp when the workflow started.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.WorkflowExecutionSummary.FinishedAtUtc">
+            <summary>UTC timestamp when the report was generated.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.WorkflowExecutionSummary.Elapsed">
+            <summary>Total execution duration.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.WorkflowExecutionSummary.TotalSteps">
+            <summary>The total number of workflow steps.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Dtos.WorkflowExecutionSummary.CompletedSteps">
+            <summary>The number of steps that completed.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Tools.DrawingHealthReportTool">
+            <summary>
+            Tool <c>drawing_health_report</c>: produces a read-only health summary of the active drawing
+            (drawing state, drawing statistics, domain collections, analysis findings with recommendations
+            and execution summary). Runs through the workflow framework with progress reporting,
+            cancellation and structured logging. Read-only; fails with <c>E_NO_ACTIVE_DOCUMENT</c> when no
+            drawing is open.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Tools.DrawingHealthReportTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Workflows.IWorkflowDispatcher,System.IServiceProvider)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The workflow dispatcher (validation, permission, timeout, progress, events).</param>
+            <param name="services">The container exposed to workflow steps via the context.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Tools.DrawingHealthReportTool.CreateWorkflow(Autodesk.Mcp.Sdk.Tools.EmptyParameters,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Health.Tools.DrawingHealthReportTool.MapResult(Civil3D.Domain.Workflows.WorkflowResult{Civil3D.Tools.Health.Dtos.DrawingHealthReport})">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflow">
+            <summary>
+            The <c>drawing_health_report</c> workflow: collects drawing and domain data through existing
+            domain services, runs the pure <see cref="T:Civil3D.Tools.Health.Analysis.HealthAnalyzer"/> and generates the report. Read-only
+            end to end. Steps resolve their dependencies from the workflow context; the tool creates a fresh
+            workflow instance per invocation.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflow.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflow.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflow.Timeout">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflow.Steps">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflow.State">
+            <summary>The per-execution shared state written by the steps.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflow.#ctor(Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions)">
+            <summary>Creates the workflow with its steps and shared state.</summary>
+            <param name="options">Analyzer thresholds; defaults apply when omitted.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowHandler">
+            <summary>
+            Runs the drawing-health workflow. The base class executes the ordered steps (which collect,
+            analyze and compose the report); this handler only returns the report the steps produced.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowHandler.ProduceResultAsync(Civil3D.Tools.Health.Workflow.DrawingHealthWorkflow,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState">
+            <summary>
+            Mutable working state shared between the steps of one drawing-health workflow execution. A
+            fresh instance is created with every workflow; it is never reused across runs, so the mutable
+            collections are safe. Steps write materialized DTOs here; the report step composes them.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState.Drawing">
+            <summary>The active drawing snapshot collected by the drawing step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState.Statistics">
+            <summary>The lightweight drawing statistics collected by the drawing step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState.Alignments">
+            <summary>All alignments in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState.Surfaces">
+            <summary>All surfaces in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState.Profiles">
+            <summary>All profiles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState.Corridors">
+            <summary>All corridors in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState.PipeNetworks">
+            <summary>All pipe networks in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState.CogoPoints">
+            <summary>All COGO points in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState.Styles">
+            <summary>All styles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState.Analysis">
+            <summary>The analyzer output produced by the analysis step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState.Report">
+            <summary>The final report produced by the report step.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Health.Workflow.ValidateInputStep">
+            <summary>
+            The five stages of the drawing-health workflow. Steps resolve their domain services from the
+            workflow context (never Autodesk APIs), report progress and honour cancellation between reads.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.ValidateInputStep.#ctor(Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions)">
+            <summary>
+            The five stages of the drawing-health workflow. Steps resolve their domain services from the
+            workflow context (never Autodesk APIs), report progress and honour cancellation between reads.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.ValidateInputStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.ValidateInputStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Health.Workflow.CollectDrawingInformationStep">
+            <summary>Collects the active drawing snapshot and the lightweight drawing statistics.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.CollectDrawingInformationStep.#ctor(Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState)">
+            <summary>Collects the active drawing snapshot and the lightweight drawing statistics.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.CollectDrawingInformationStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.CollectDrawingInformationStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Health.Workflow.CollectDomainDataStep">
+            <summary>Materializes every domain collection through the existing read-only domain services.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.CollectDomainDataStep.#ctor(Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState)">
+            <summary>Materializes every domain collection through the existing read-only domain services.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.CollectDomainDataStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.CollectDomainDataStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Health.Workflow.AnalyzeResultsStep">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.Health.Analysis.HealthAnalyzer"/> over the collected data.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.AnalyzeResultsStep.#ctor(Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState,Civil3D.Tools.Health.Analysis.HealthAnalyzerOptions)">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.Health.Analysis.HealthAnalyzer"/> over the collected data.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.AnalyzeResultsStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.AnalyzeResultsStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Health.Workflow.GenerateReportStep">
+            <summary>Composes the final report from the collected data, analysis and execution summary.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.GenerateReportStep.#ctor(Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState,System.Int32)">
+            <summary>Composes the final report from the collected data, analysis and execution summary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Health.Workflow.GenerateReportStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.GenerateReportStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowStateExtensions">
+            <summary>Counts the materialized domain objects held by the state.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowStateExtensions.ObjectCount(Civil3D.Tools.Health.Workflow.DrawingHealthWorkflowState)">
+            <summary>The total number of domain objects collected so far.</summary>
+        </member>
+    </members>
+</doc>

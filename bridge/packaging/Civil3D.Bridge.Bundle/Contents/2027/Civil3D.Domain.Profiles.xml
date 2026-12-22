@@ -1,0 +1,193 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Domain.Profiles</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Domain.Profiles.Data.AutodeskProfileDataSource">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Profiles.Data.IProfileDataSource"/>: opens one read-only transaction through
+            <see cref="T:Civil3D.Domain.Data.IAutodeskDocumentContext"/>, enumerates every alignment and its profiles via
+            <c>Alignment.GetProfileIds()</c>, and maps each profile to an immutable
+            <see cref="T:Civil3D.Domain.Profiles.Dtos.ProfileInfo"/>. No geometry analysis and no editing.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Data.AutodeskProfileDataSource.#ctor(Civil3D.Domain.Data.IAutodeskDocumentContext)">
+            <summary>Creates the data source over the document context.</summary>
+            <param name="context">The read-only transaction provider.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Data.AutodeskProfileDataSource.ReadAll(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Profiles.Data.IProfileDataSource">
+            <summary>
+            The Autodesk seam for the profiles discipline. Reads every profile once inside a single
+            read-only transaction (alignments are enumerated once, their profiles once) and returns
+            immutable DTOs; never exposes Autodesk objects.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Data.IProfileDataSource.ReadAll(System.Threading.CancellationToken)">
+            <summary>Reads all profiles in the active drawing exactly once and materializes them.</summary>
+            <param name="cancellationToken">Cooperative cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Profiles.Dtos.ProfileCollection">
+            <summary>
+            Immutable collection of <see cref="T:Civil3D.Domain.Profiles.Dtos.ProfileInfo"/> returned by profile repositories.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Dtos.ProfileCollection.#ctor(System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Profiles.Dtos.ProfileInfo})">
+            <summary>
+            Immutable collection of <see cref="T:Civil3D.Domain.Profiles.Dtos.ProfileInfo"/> returned by profile repositories.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileCollection.Count">
+            <summary>The number of profiles in the collection.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileCollection.IsEmpty">
+            <summary>True when the collection contains no profiles.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Profiles.Dtos.ProfileInfo">
+            <summary>
+            Immutable read-only snapshot of a Civil 3D profile (centerline or existing ground).
+            Contains only serializable types; the owning alignment is referenced by id.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileInfo.Id">
+            <summary>Stable numeric id derived from the profile's database handle.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileInfo.Name">
+            <summary>The profile name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileInfo.Description">
+            <summary>The profile description, or <see langword="null"/> when empty.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileInfo.AlignmentId">
+            <summary>Id of the alignment the profile belongs to.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileInfo.TypeName">
+            <summary>The Autodesk profile type name (for example <c>Layout</c> or <c>ExistingGround</c>).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileInfo.Length">
+            <summary>The total length of the profile.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileInfo.StartingStation">
+            <summary>The station at the start of the profile.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileInfo.EndingStation">
+            <summary>The station at the end of the profile.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileInfo.MinimumElevation">
+            <summary>The minimum elevation along the profile.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Profiles.Dtos.ProfileInfo.MaximumElevation">
+            <summary>The maximum elevation along the profile.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Profiles.Repositories.IProfileRepository">
+            <summary>
+            Read-only repository for profiles. Methods either return immutable DTOs or throw
+            <see cref="T:Civil3D.Domain.Errors.DomainException"/>. No method edits the drawing.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.IProfileRepository.GetAll">
+            <summary>Returns all profiles in the active drawing, read once.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.IProfileRepository.GetByName(System.String)">
+            <summary>Returns the profile with the given name (case-insensitive) or throws <c>EntityNotFound</c>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.IProfileRepository.GetById(System.Int64)">
+            <summary>Returns the profile with the given id or throws <c>EntityNotFound</c>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.IProfileRepository.Exists(System.String)">
+            <summary>Returns true when a profile with the given name exists (case-insensitive).</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.IProfileRepository.Count">
+            <summary>Returns the number of profiles in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.IProfileRepository.Query(Civil3D.Domain.Query.QueryRequest)">
+            <summary>Executes a paged, filtered and sorted query against the active drawing.</summary>
+            <param name="request">The query request (filters, sorts, paging, field selection).</param>
+        </member>
+        <member name="T:Civil3D.Domain.Profiles.Repositories.ProfileRepository">
+            <summary>
+            Read-only profile repository. Delegates the Autodesk read to an
+            <see cref="T:Civil3D.Domain.Profiles.Data.IProfileDataSource"/> (one read-only transaction per call) and applies the
+            standard repository exception handling.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.ProfileRepository.#ctor(Civil3D.Domain.Profiles.Data.IProfileDataSource)">
+            <summary>Creates the repository over the given data source.</summary>
+            <param name="dataSource">The profile data source (Autodesk implementation in production, a fake in tests).</param>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.ProfileRepository.GetAll">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.ProfileRepository.GetByName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.ProfileRepository.GetById(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.ProfileRepository.Exists(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.ProfileRepository.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Repositories.ProfileRepository.Query(Civil3D.Domain.Query.QueryRequest)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Profiles.Services.IProfileService">
+            <summary>
+            Business-facing read-only profile queries. A missing entity is a <see langword="null"/>
+            return value; other domain errors propagate for the caller to map further.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.IProfileService.GetAll">
+            <summary>Returns all profiles in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.IProfileService.GetByName(System.String)">
+            <summary>Returns the profile with the given name (case-insensitive), or <see langword="null"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.IProfileService.GetById(System.Int64)">
+            <summary>Returns the profile with the given id, or <see langword="null"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.IProfileService.Exists(System.String)">
+            <summary>Returns true when a profile with the given name exists (case-insensitive).</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.IProfileService.Count">
+            <summary>Returns the number of profiles in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.IProfileService.Query(Civil3D.Domain.Query.QueryRequest)">
+            <summary>Executes a paged, filtered and sorted query against the active drawing.</summary>
+            <param name="request">The query request (filters, sorts, paging, field selection).</param>
+        </member>
+        <member name="T:Civil3D.Domain.Profiles.Services.ProfileService">
+            <summary>
+            Profile service: thin orchestration over <see cref="T:Civil3D.Domain.Profiles.Repositories.IProfileRepository"/> with the standard
+            domain error translation (<c>EntityNotFound</c> becomes <see langword="null"/>).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.ProfileService.#ctor(Civil3D.Domain.Profiles.Repositories.IProfileRepository)">
+            <summary>Creates the service over the repository.</summary>
+            <param name="repository">The profile repository.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.ProfileService.GetAll">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.ProfileService.GetByName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.ProfileService.GetById(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.ProfileService.Exists(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.ProfileService.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Profiles.Services.ProfileService.Query(Civil3D.Domain.Query.QueryRequest)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,779 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Domain.Commands</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Domain.Commands.CommandErrorCode">
+            <summary>
+            Stable error codes produced by the command framework. The command dispatcher, validators and
+            transaction pipeline throw <see cref="T:Civil3D.Domain.Commands.CommandException"/> carrying one of these codes; the tool
+            layer maps each code to a protocol <c>ErrorCode</c> (<c>E_VALIDATION_FAILED</c>,
+            <c>E_PERMISSION_DENIED</c>, <c>E_CONFIRMATION_REQUIRED</c>, …) so raw exceptions never cross
+            the pipe.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandErrorCode.ValidationFailed">
+            <summary>One or more validators rejected the command.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandErrorCode.PermissionDenied">
+            <summary>The caller lacks the permission the command requires.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandErrorCode.ConfirmationRequired">
+            <summary>The command requires user confirmation that was not granted.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandErrorCode.NoActiveDocument">
+            <summary>No drawing/document is currently open.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandErrorCode.TransactionFailed">
+            <summary>The write transaction failed and was rolled back.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandErrorCode.TransactionTimeout">
+            <summary>The write transaction exceeded its timeout and was rolled back.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandErrorCode.TransactionAlreadyActive">
+            <summary>A transaction was already active; nested transactions are not supported.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandErrorCode.Cancelled">
+            <summary>The operation was cancelled.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandErrorCode.ObjectNotFound">
+            <summary>A requested entity could not be found.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandErrorCode.InvalidParameters">
+            <summary>Input parameters were structurally invalid.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandErrorCode.Internal">
+            <summary>An unexpected internal failure occurred.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.CommandException">
+            <summary>
+            The single exception type thrown by the command framework. Carries a stable
+            <see cref="T:Civil3D.Domain.Commands.CommandErrorCode"/> so the tool layer can translate failures into protocol
+            responses without inspecting framework internals. The underlying failure, when present, is
+            attached as <see cref="P:System.Exception.InnerException"/> and never exposed on the wire.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.CommandException.#ctor(Civil3D.Domain.Commands.CommandErrorCode,System.String,System.Exception)">
+            <summary>Creates the exception.</summary>
+            <param name="code">Stable command error code.</param>
+            <param name="message">Human-readable failure description.</param>
+            <param name="innerException">Optional underlying failure (never surfaced on the wire).</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandException.Code">
+            <summary>The stable error code describing this failure.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.CommandDispatcher">
+            <summary>
+            Default <see cref="T:Civil3D.Domain.Commands.ICommandDispatcher"/>. Runs each command through the fixed pipeline:
+            <list type="number">
+            <item>publishes <c>CommandStarted</c>;</item>
+            <item>runs every registered <see cref="T:Civil3D.Domain.Commands.ICommandValidator`1"/> (failures → <c>E_VALIDATION_FAILED</c>);</item>
+            <item>checks the granted permission against <see cref="P:Civil3D.Domain.Commands.ICommand.RequiredPermission"/> (→ <c>E_PERMISSION_DENIED</c>);</item>
+            <item>checks confirmation for commands that require it (→ <c>E_CONFIRMATION_REQUIRED</c>);</item>
+            <item>executes the handler through <see cref="T:Civil3D.Domain.Commands.Transactions.ITransactionPipeline"/> (commit on success, rollback otherwise);</item>
+            <item>publishes <c>CommandCompleted</c>/<c>CommandFailed</c> and logs name, validation result,
+            execution time, transaction outcome, correlation and session ids.</item>
+            </list>
+            Handlers and validators come from the container by closed generic type, so commands register
+            freely without any per-command switch.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.CommandDispatcher.#ctor(System.IServiceProvider,Civil3D.Domain.Commands.Transactions.ITransactionPipeline,Civil3D.Domain.Commands.IDomainEventDispatcher,Microsoft.Extensions.Logging.ILogger{Civil3D.Domain.Commands.CommandDispatcher})">
+            <summary>Creates the dispatcher.</summary>
+            <param name="services">Container used to resolve handlers and validators by closed generic type.</param>
+            <param name="transactions">The write transaction pipeline.</param>
+            <param name="events">Domain event dispatcher.</param>
+            <param name="logger">Logger.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.CommandDispatcher.DispatchAsync``2(``0,Civil3D.Domain.Commands.ICommandExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Commands.CommandPermission">
+            <summary>
+            The permission a command requires from the caller. Mirrors the protocol
+            <c>ToolPermission</c> levels so the domain stays protocol-free while the tool layer can map
+            them 1:1. The dispatcher pipeline rejects a command when the granted permission is lower
+            (enum order = escalation).
+            </summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandPermission.Unknown">
+            <summary>Unclassified (falls back to ReadOnly).</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandPermission.ReadOnly">
+            <summary>Read-only access to the drawing.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandPermission.ModifyDrawing">
+            <summary>Modifies the active drawing (write transaction + document lock).</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandPermission.Export">
+            <summary>Exports data out of the drawing.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Commands.CommandPermission.Administrative">
+            <summary>High-privilege administrative operations.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.ConfirmationDescriptor">
+            <summary>
+            Descriptive metadata used when a command requires user confirmation. The tool layer raises
+            this against the client via the protocol confirmation request; the pipeline only enforces
+            that confirmation was granted (see <see cref="P:Civil3D.Domain.Commands.ICommandExecutionContext.ConfirmationGranted"/>).
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ConfirmationDescriptor.Title">
+            <summary>Short human-readable title of the pending action.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ConfirmationDescriptor.Message">
+            <summary>Human-readable description of what will happen if confirmed.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ConfirmationDescriptor.Risk">
+            <summary>The risk level of the pending operation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ConfirmationDescriptor.OperationSummary">
+            <summary>Optional structured summary of the pending change.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.ICommand">
+            <summary>A command, without a result. Marker for commands whose outcome is void.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommand.Name">
+            <summary>The stable command name (for logging, events and error messages).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommand.RequiredPermission">
+            <summary>The permission required to execute this command.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommand.IsReadOnly">
+            <summary>True when the command only reads and must skip the write transaction.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommand.RequiresConfirmation">
+            <summary>True when the command is destructive/high-risk and requires explicit confirmation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommand.Confirmation">
+            <summary>Confirmation metadata, populated when <see cref="P:Civil3D.Domain.Commands.ICommand.RequiresConfirmation"/> is true.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.ICommand`1">
+            <summary>A command producing a strongly typed result.</summary>
+            <typeparam name="TResult">The immutable result DTO.</typeparam>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.ICommandDispatcher">
+            <summary>
+            Executes a command through the full pipeline: validation, permission check, confirmation
+            check, progress reporting, the write transaction (commit/rollback), domain events and logging.
+            Handlers and validators are resolved through dependency injection. Throws
+            <see cref="T:Civil3D.Domain.Commands.CommandException"/> on failure; the tool layer maps codes to protocol errors.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.ICommandDispatcher.DispatchAsync``2(``0,Civil3D.Domain.Commands.ICommandExecutionContext,System.Threading.CancellationToken)">
+            <summary>Dispatches a command for execution.</summary>
+            <typeparam name="TCommand">The command type (registered handler required).</typeparam>
+            <typeparam name="TResult">The command result type.</typeparam>
+            <param name="command">The command instance.</param>
+            <param name="context">Per-command execution context.</param>
+            <param name="cancellationToken">Effective cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.ICommandExecutionContext">
+            <summary>
+            Per-command execution context handed to validators, handlers and the pipeline: correlation and
+            session identifiers, the effective cancellation token, progress reporting, the undo context,
+            the granted permission level and whether required confirmation was granted. A fresh instance
+            is created for every dispatch.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommandExecutionContext.CorrelationId">
+            <summary>Correlation identifier of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommandExecutionContext.SessionId">
+            <summary>Session identifier, when the request carried one.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommandExecutionContext.CancellationToken">
+            <summary>Effective cancellation token (client cancellation, timeout, shutdown).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommandExecutionContext.Progress">
+            <summary>Progress reporter for the command.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommandExecutionContext.Undo">
+            <summary>Undo context for future AutoCAD undo integration.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommandExecutionContext.EffectivePermission">
+            <summary>The permission granted to the caller; the pipeline rejects commands above this level.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ICommandExecutionContext.ConfirmationGranted">
+            <summary>True when the caller has already confirmed the operation (for commands that require it).</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.CommandExecutionContext">
+            <summary>The standard immutable implementation of <see cref="T:Civil3D.Domain.Commands.ICommandExecutionContext"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.CommandExecutionContext.#ctor(System.String,System.String,System.Threading.CancellationToken,Civil3D.Domain.Commands.IProgressReporter,Civil3D.Domain.Commands.IUndoContext,Civil3D.Domain.Commands.CommandPermission,System.Boolean)">
+            <summary>The standard immutable implementation of <see cref="T:Civil3D.Domain.Commands.ICommandExecutionContext"/>.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.ICommandHandler`2">
+            <summary>
+            Executes a command against the drawing through repositories and services. Handlers never open
+            transactions themselves: for a writing command the dispatcher passes the active
+            <see cref="T:Civil3D.Domain.Commands.Transactions.IWriteTransaction"/> (already begun and document-locked) and commits it after the
+            handler returns; for a read-only command <c>transaction</c> is null. Handlers
+            should throw <see cref="T:Civil3D.Domain.Commands.CommandException"/> or <see cref="T:Civil3D.Domain.Errors.DomainException"/>;
+            the pipeline rolls back on any failure.
+            </summary>
+            <typeparam name="TCommand">The command type.</typeparam>
+            <typeparam name="TResult">The command result type.</typeparam>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.ICommandHandler`2.Handle(`0,Civil3D.Domain.Commands.ICommandExecutionContext,Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Threading.CancellationToken)">
+            <summary>Executes the command.</summary>
+            <param name="command">The command to execute.</param>
+            <param name="context">Per-command execution context (ids, progress, undo).</param>
+            <param name="transaction">The active write transaction for writing commands, or null for read-only commands.</param>
+            <param name="cancellationToken">Effective cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.ValidationFailure">
+            <summary>A single validation failure on a command input.</summary>
+            <param name="Field">The offending property name, or an empty string for command-level failures.</param>
+            <param name="Message">A human-readable description of the failure.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.ValidationFailure.#ctor(System.String,System.String)">
+            <summary>A single validation failure on a command input.</summary>
+            <param name="Field">The offending property name, or an empty string for command-level failures.</param>
+            <param name="Message">A human-readable description of the failure.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ValidationFailure.Field">
+            <summary>The offending property name, or an empty string for command-level failures.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ValidationFailure.Message">
+            <summary>A human-readable description of the failure.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.ValidationResult">
+            <summary>The outcome of validating a command; valid when there are no failures.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ValidationResult.Valid">
+            <summary>The validated result.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ValidationResult.Failures">
+            <summary>The validation failures.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ValidationResult.IsValid">
+            <summary>True when the command passed validation.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.ValidationResult.#ctor(System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Commands.ValidationFailure})">
+            <summary>Creates a validation result from the given failures.</summary>
+            <param name="failures">The failures; empty means valid.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.ValidationResult.Invalid(Civil3D.Domain.Commands.ValidationFailure[])">
+            <summary>Creates an invalid result.</summary>
+            <param name="failures">The failures.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.ICommandValidator`1">
+            <summary>
+            Validates a command before execution. A command may register any number of validators (all are
+            collected through dependency injection and run in the pipeline before any side effect); a
+            failure maps to <c>E_VALIDATION_FAILED</c> on the wire.
+            </summary>
+            <typeparam name="TCommand">The command type.</typeparam>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.ICommandValidator`1.Validate(`0)">
+            <summary>Validates the command.</summary>
+            <param name="command">The command to validate.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.IProgressReporter">
+            <summary>
+            Reports progress from a long-running command. The tool layer adapts this to the SDK
+            <c>IProgressReporter</c> (which the bridge wires to <c>$/progress</c>); the domain stays
+            protocol-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.IProgressReporter.Report(System.Int32,System.String,System.String)">
+            <summary>Reports completion percentage and an optional stage label.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.NullProgressReporter">
+            <summary>A no-op <see cref="T:Civil3D.Domain.Commands.IProgressReporter"/> used when progress is not wired up.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.NullProgressReporter.Instance">
+            <summary>The shared instance.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.NullProgressReporter.Report(System.Int32,System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Commands.RenameResult">
+            <summary>
+            Immutable outcome of a rename command. Autodesk-free and serializable; the tool layer maps it
+            directly to the protocol response.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.RenameResult.ObjectId">
+            <summary>Stable numeric id of the renamed object.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.RenameResult.PreviousName">
+            <summary>The name before the rename.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.RenameResult.CurrentName">
+            <summary>The name after the rename.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.RenameResult.Success">
+            <summary>True when the rename was applied (always true on a successful command).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.RenameResult.TimestampUtc">
+            <summary>UTC timestamp of the rename.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.CommandStarted">
+            <summary>Published when the dispatcher starts executing a command.</summary>
+            <param name="CommandName">The command name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.CommandStarted.#ctor(System.String,System.String,System.String)">
+            <summary>Published when the dispatcher starts executing a command.</summary>
+            <param name="CommandName">The command name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandStarted.CommandName">
+            <summary>The command name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandStarted.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandStarted.SessionId">
+            <summary>Session of the originating request, when present.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.CommandCompleted">
+            <summary>Published when a command completed (committed or read-only).</summary>
+            <param name="CommandName">The command name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+            <param name="ExecutionTimeMs">Wall-clock execution time of the command.</param>
+            <param name="Committed">True when a write transaction was committed.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.CommandCompleted.#ctor(System.String,System.String,System.String,System.Int64,System.Boolean)">
+            <summary>Published when a command completed (committed or read-only).</summary>
+            <param name="CommandName">The command name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+            <param name="ExecutionTimeMs">Wall-clock execution time of the command.</param>
+            <param name="Committed">True when a write transaction was committed.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandCompleted.CommandName">
+            <summary>The command name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandCompleted.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandCompleted.SessionId">
+            <summary>Session of the originating request, when present.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandCompleted.ExecutionTimeMs">
+            <summary>Wall-clock execution time of the command.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandCompleted.Committed">
+            <summary>True when a write transaction was committed.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.CommandFailed">
+            <summary>Published when a command failed. The reason never carries exception details.</summary>
+            <param name="CommandName">The command name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+            <param name="ErrorCode">The stable <see cref="T:Civil3D.Domain.Commands.CommandErrorCode"/> name.</param>
+            <param name="RollbackReason">The transaction rollback reason, when a transaction was rolled back.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.CommandFailed.#ctor(System.String,System.String,System.String,System.String,System.String)">
+            <summary>Published when a command failed. The reason never carries exception details.</summary>
+            <param name="CommandName">The command name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+            <param name="ErrorCode">The stable <see cref="T:Civil3D.Domain.Commands.CommandErrorCode"/> name.</param>
+            <param name="RollbackReason">The transaction rollback reason, when a transaction was rolled back.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandFailed.CommandName">
+            <summary>The command name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandFailed.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandFailed.SessionId">
+            <summary>Session of the originating request, when present.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandFailed.ErrorCode">
+            <summary>The stable <see cref="T:Civil3D.Domain.Commands.CommandErrorCode"/> name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.CommandFailed.RollbackReason">
+            <summary>The transaction rollback reason, when a transaction was rolled back.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.TransactionCommitted">
+            <summary>Published after a write transaction commits.</summary>
+            <param name="CommandName">The command name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="Duration">The transaction duration.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.TransactionCommitted.#ctor(System.String,System.String,System.TimeSpan)">
+            <summary>Published after a write transaction commits.</summary>
+            <param name="CommandName">The command name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="Duration">The transaction duration.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.TransactionCommitted.CommandName">
+            <summary>The command name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.TransactionCommitted.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.TransactionCommitted.Duration">
+            <summary>The transaction duration.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.TransactionRolledBack">
+            <summary>Published after a write transaction rolls back, with the reason.</summary>
+            <param name="CommandName">The command name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="Reason">Why the transaction was rolled back (timeout, cancelled, exception type name).</param>
+            <param name="Duration">The transaction duration before rollback.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.TransactionRolledBack.#ctor(System.String,System.String,System.String,System.TimeSpan)">
+            <summary>Published after a write transaction rolls back, with the reason.</summary>
+            <param name="CommandName">The command name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="Reason">Why the transaction was rolled back (timeout, cancelled, exception type name).</param>
+            <param name="Duration">The transaction duration before rollback.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.TransactionRolledBack.CommandName">
+            <summary>The command name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.TransactionRolledBack.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.TransactionRolledBack.Reason">
+            <summary>Why the transaction was rolled back (timeout, cancelled, exception type name).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.TransactionRolledBack.Duration">
+            <summary>The transaction duration before rollback.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.ObjectRenamed">
+            <summary>Published after an object was renamed in a committed write transaction.</summary>
+            <param name="ObjectType">The discipline/entity kind (for example "alignment" or "surface").</param>
+            <param name="ObjectId">Stable numeric id of the renamed object.</param>
+            <param name="PreviousName">The name before the rename.</param>
+            <param name="NewName">The name after the rename.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.ObjectRenamed.#ctor(System.String,System.Int64,System.String,System.String,System.String,System.String)">
+            <summary>Published after an object was renamed in a committed write transaction.</summary>
+            <param name="ObjectType">The discipline/entity kind (for example "alignment" or "surface").</param>
+            <param name="ObjectId">Stable numeric id of the renamed object.</param>
+            <param name="PreviousName">The name before the rename.</param>
+            <param name="NewName">The name after the rename.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ObjectRenamed.ObjectType">
+            <summary>The discipline/entity kind (for example "alignment" or "surface").</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ObjectRenamed.ObjectId">
+            <summary>Stable numeric id of the renamed object.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ObjectRenamed.PreviousName">
+            <summary>The name before the rename.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ObjectRenamed.NewName">
+            <summary>The name after the rename.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ObjectRenamed.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.ObjectRenamed.SessionId">
+            <summary>Session of the originating request, when present.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.PartCreated">
+            <summary>Published after a new part was added to a network in a committed write transaction.</summary>
+            <param name="PartType">The part kind (for example "pipe" or "structure").</param>
+            <param name="PartId">Stable numeric id of the created part.</param>
+            <param name="NetworkId">Stable numeric id of the owning network.</param>
+            <param name="Name">The auto-generated part name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.PartCreated.#ctor(System.String,System.Int64,System.Int64,System.String,System.String,System.String)">
+            <summary>Published after a new part was added to a network in a committed write transaction.</summary>
+            <param name="PartType">The part kind (for example "pipe" or "structure").</param>
+            <param name="PartId">Stable numeric id of the created part.</param>
+            <param name="NetworkId">Stable numeric id of the owning network.</param>
+            <param name="Name">The auto-generated part name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartCreated.PartType">
+            <summary>The part kind (for example "pipe" or "structure").</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartCreated.PartId">
+            <summary>Stable numeric id of the created part.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartCreated.NetworkId">
+            <summary>Stable numeric id of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartCreated.Name">
+            <summary>The auto-generated part name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartCreated.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartCreated.SessionId">
+            <summary>Session of the originating request, when present.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.PartUpdated">
+            <summary>Published after an existing part was modified in a committed write transaction.</summary>
+            <param name="PartType">The part kind (for example "pipe" or "structure").</param>
+            <param name="PartId">Stable numeric id of the updated part.</param>
+            <param name="NetworkId">Stable numeric id of the owning network.</param>
+            <param name="Name">The part name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.PartUpdated.#ctor(System.String,System.Int64,System.Int64,System.String,System.String,System.String)">
+            <summary>Published after an existing part was modified in a committed write transaction.</summary>
+            <param name="PartType">The part kind (for example "pipe" or "structure").</param>
+            <param name="PartId">Stable numeric id of the updated part.</param>
+            <param name="NetworkId">Stable numeric id of the owning network.</param>
+            <param name="Name">The part name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartUpdated.PartType">
+            <summary>The part kind (for example "pipe" or "structure").</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartUpdated.PartId">
+            <summary>Stable numeric id of the updated part.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartUpdated.NetworkId">
+            <summary>Stable numeric id of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartUpdated.Name">
+            <summary>The part name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartUpdated.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartUpdated.SessionId">
+            <summary>Session of the originating request, when present.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.PartDeleted">
+            <summary>Published after an existing part was deleted in a committed write transaction.</summary>
+            <param name="PartType">The part kind (for example "pipe" or "structure").</param>
+            <param name="PartId">Stable numeric id of the deleted part.</param>
+            <param name="NetworkId">Stable numeric id of the owning network.</param>
+            <param name="Name">The part name (read back before deletion).</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.PartDeleted.#ctor(System.String,System.Int64,System.Int64,System.String,System.String,System.String)">
+            <summary>Published after an existing part was deleted in a committed write transaction.</summary>
+            <param name="PartType">The part kind (for example "pipe" or "structure").</param>
+            <param name="PartId">Stable numeric id of the deleted part.</param>
+            <param name="NetworkId">Stable numeric id of the owning network.</param>
+            <param name="Name">The part name (read back before deletion).</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartDeleted.PartType">
+            <summary>The part kind (for example "pipe" or "structure").</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartDeleted.PartId">
+            <summary>Stable numeric id of the deleted part.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartDeleted.NetworkId">
+            <summary>Stable numeric id of the owning network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartDeleted.Name">
+            <summary>The part name (read back before deletion).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartDeleted.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.PartDeleted.SessionId">
+            <summary>Session of the originating request, when present.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.NetworkCreated">
+            <summary>Published after a new pipe network was created in a committed write transaction.</summary>
+            <param name="NetworkName">The name of the created network.</param>
+            <param name="NetworkId">Stable numeric id of the created network.</param>
+            <param name="PartsListName">The parts list assigned to the network.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.NetworkCreated.#ctor(System.String,System.Int64,System.String,System.String,System.String)">
+            <summary>Published after a new pipe network was created in a committed write transaction.</summary>
+            <param name="NetworkName">The name of the created network.</param>
+            <param name="NetworkId">Stable numeric id of the created network.</param>
+            <param name="PartsListName">The parts list assigned to the network.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.NetworkCreated.NetworkName">
+            <summary>The name of the created network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.NetworkCreated.NetworkId">
+            <summary>Stable numeric id of the created network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.NetworkCreated.PartsListName">
+            <summary>The parts list assigned to the network.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.NetworkCreated.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.NetworkCreated.SessionId">
+            <summary>Session of the originating request, when present.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.IDomainEvent">
+            <summary>
+            Marker for domain events published by the command framework. Events carry only serializable
+            data and never reference Autodesk objects. Subscribers are optional (Phase 5A publishes the
+            events; wiring subscribers is left to future phases).
+            </summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.IDomainEventDispatcher">
+            <summary>Publishes domain events to any registered subscribers.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.IDomainEventDispatcher.PublishAsync(Civil3D.Domain.Commands.IDomainEvent,System.Threading.CancellationToken)">
+            <summary>Publishes an event to all subscribers.</summary>
+            <param name="domainEvent">The event to publish.</param>
+            <param name="cancellationToken">Cooperative cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.InMemoryDomainEventDispatcher">
+            <summary>
+            In-memory <see cref="T:Civil3D.Domain.Commands.IDomainEventDispatcher"/> with no subscribers required (Phase 5A). All
+            published events are retained in <see cref="P:Civil3D.Domain.Commands.InMemoryDomainEventDispatcher.Published"/> for observability and tests; future
+            phases may add subscriber hooks. Thread-safe.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.InMemoryDomainEventDispatcher.Published">
+            <summary>All events published so far, in order.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.InMemoryDomainEventDispatcher.PublishAsync(Civil3D.Domain.Commands.IDomainEvent,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Commands.Transactions.ITransactionPipeline">
+            <summary>
+            Runs command work inside a single write transaction with commit/rollback semantics. Owns the
+            transaction lifecycle: begin, execute, commit on success, rollback on any failure, dispose in
+            all cases. Detects nested transactions, honours read-only commands, applies timeouts and
+            cancellation, and publishes <c>TransactionCommitted</c>/<c>TransactionRolledBack</c> events.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.Transactions.ITransactionPipeline.Execute``1(System.Func{Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Threading.CancellationToken,``0},Civil3D.Domain.Commands.Transactions.TransactionOptions)">
+            <summary>Executes the work within a transaction per <paramref name="options"/>.</summary>
+            <typeparam name="TResult">The work result type.</typeparam>
+            <param name="work">
+            The command work; receives the active transaction (null for read-only) and the effective
+            cancellation token (timeout- and cancellation-linked) so long work can observe it.
+            </param>
+            <param name="options">Transaction options (command identity, read-only flag, timeout).</param>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.Transactions.ITransactionProvider">
+            <summary>
+            Creates <see cref="T:Civil3D.Domain.Commands.Transactions.IWriteTransaction"/> instances for the pipeline. The bridge registers the
+            real Autodesk-backed provider (active document, document lock, TransactionManager); tests use
+            an in-memory fake. The provider is a seam: the pipeline never touches Autodesk APIs.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.Transactions.ITransactionProvider.Begin(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Begins a write transaction against the active drawing.
+            </summary>
+            <param name="commandName">The command the transaction belongs to (for diagnostics).</param>
+            <param name="cancellationToken">Cooperative cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.Transactions.IWriteTransaction">
+            <summary>
+            A write transaction handle. The pipeline begins one per writing command, hands it to the
+            handler, and commits it when the handler succeeds. Implementations guard their state machine
+            (Active → Committed | RolledBack → Disposed) and throw <see cref="T:Civil3D.Domain.Commands.CommandException"/>
+            (<c>TransactionFailed</c>) on illegal transitions. The real Autodesk implementation lives in
+            the Bridge; tests use an in-memory fake.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.Transactions.IWriteTransaction.Handle">
+            <summary>The underlying host transaction, when the implementation exposes one (else null).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.Transactions.IWriteTransaction.IsCommitted">
+            <summary>True after <see cref="M:Civil3D.Domain.Commands.Transactions.IWriteTransaction.Commit"/> succeeded.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.Transactions.IWriteTransaction.IsRolledBack">
+            <summary>True after <see cref="M:Civil3D.Domain.Commands.Transactions.IWriteTransaction.Rollback"/> was requested.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.Transactions.IWriteTransaction.IsDisposed">
+            <summary>True once the transaction has been disposed.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.Transactions.IWriteTransaction.Commit">
+            <summary>Commits the transaction. Throws after commit, rollback or disposal.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.Transactions.IWriteTransaction.Rollback">
+            <summary>Rolls the transaction back. Throws after commit or disposal.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.Transactions.TransactionOptions">
+            <summary>Options for one <see cref="M:Civil3D.Domain.Commands.Transactions.ITransactionPipeline.Execute``1(System.Func{Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Threading.CancellationToken,``0},Civil3D.Domain.Commands.Transactions.TransactionOptions)"/> run.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.Transactions.TransactionOptions.CommandName">
+            <summary>The command executing in this transaction (for events and logging).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.Transactions.TransactionOptions.CorrelationId">
+            <summary>Correlation identifier of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.Transactions.TransactionOptions.ReadOnly">
+            <summary>
+            True when the command is read-only: the pipeline invokes the work with a null transaction
+            and never begins, commits or rolls back.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.Transactions.TransactionOptions.Timeout">
+            <summary>Maximum transaction duration; when exceeded the transaction is rolled back.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.Transactions.TransactionOptions.CancellationToken">
+            <summary>Effective cancellation token; cancellation rolls back the transaction.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.Transactions.TransactionPipeline">
+            <summary>
+            Default <see cref="T:Civil3D.Domain.Commands.Transactions.ITransactionPipeline"/>. Single-writer: exactly one transaction is active
+            at a time (Autodesk is single-threaded); a nested <see cref="M:Civil3D.Domain.Commands.Transactions.TransactionPipeline.Execute``1(System.Func{Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Threading.CancellationToken,``0},Civil3D.Domain.Commands.Transactions.TransactionOptions)"/> throws
+            <c>TransactionAlreadyActive</c>. Read-only runs invoke the work with a null transaction and
+            never touch the provider. A timeout or cancellation mid-transaction rolls back and surfaces a
+            <see cref="T:Civil3D.Domain.Commands.CommandException"/> with <c>TransactionTimeout</c>/<c>Cancelled</c>; any other
+            failure rolls back and rethrows. The transaction is always disposed.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.Transactions.TransactionPipeline.#ctor(Civil3D.Domain.Commands.Transactions.ITransactionProvider,Civil3D.Domain.Commands.IDomainEventDispatcher,Microsoft.Extensions.Logging.ILogger{Civil3D.Domain.Commands.Transactions.TransactionPipeline})">
+            <summary>Creates the pipeline.</summary>
+            <param name="provider">The write transaction provider (Autodesk-backed in the bridge).</param>
+            <param name="events">Domain event dispatcher.</param>
+            <param name="logger">Logger.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.Transactions.TransactionPipeline.Execute``1(System.Func{Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Threading.CancellationToken,``0},Civil3D.Domain.Commands.Transactions.TransactionOptions)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Commands.IUndoUnit">
+            <summary>
+            A unit of undo created by <see cref="M:Civil3D.Domain.Commands.IUndoContext.Begin(System.String)"/>. The real AutoCAD integration
+            (UndoRecord/UndoStack) is Phase 5B+; until then commands interact with this abstraction and
+            the no-op implementation is used. A unit must be committed or rolled back before disposal.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.IUndoUnit.Commit">
+            <summary>Marks the unit as successful; makes it undoable in the host.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.IUndoUnit.Rollback">
+            <summary>Discards the unit's undo record.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.IUndoContext">
+            <summary>
+            Abstraction for the host's undo stack. Keeps command handlers free of AutoCAD undo APIs;
+            the bridge will provide a real implementation that opens an UndoRecord around the command's
+            transaction.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.IUndoContext.Begin(System.String)">
+            <summary>Begins a new undo unit for the named operation.</summary>
+            <param name="description">Human-readable description shown in the undo menu.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Commands.NullUndoContext">
+            <summary>A no-op <see cref="T:Civil3D.Domain.Commands.IUndoContext"/> used until AutoCAD undo integration lands.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Commands.NullUndoContext.Instance">
+            <summary>The shared instance.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Commands.NullUndoContext.Begin(System.String)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,300 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Query</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Query.Dtos.IdRequest">
+            <summary>
+            The input of every <c>get_*</c> lookup tool: the stable numeric id of the object to return.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Query.Dtos.IdRequest.Id">
+            <summary>The stable numeric id (database handle value) of the object.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Query.Dtos.ObjectReference">
+            <summary>
+            A lightweight, typed search hit returned by <c>search_objects</c>. <see cref="P:Civil3D.Tools.Query.Dtos.ObjectReference.Layer"/> is not
+            yet available from the domain DTOs and is always null; <see cref="P:Civil3D.Tools.Query.Dtos.ObjectReference.StyleName"/> is resolved from
+            the drawing's style collection when the object kind carries a style reference.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Query.Dtos.ObjectReference.Kind">
+            <summary>The entity kind, for example <c>alignment</c> or <c>surface</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Query.Dtos.ObjectReference.Id">
+            <summary>The stable numeric id of the object.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Query.Dtos.ObjectReference.Name">
+            <summary>The display name of the object.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Query.Dtos.ObjectReference.Description">
+            <summary>The description, or null when absent.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Query.Dtos.ObjectReference.Layer">
+            <summary>The layer name, when known (currently always null).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Query.Dtos.ObjectReference.StyleName">
+            <summary>The resolved style name, when the object kind carries a style reference.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Query.QueryToolBase`2">
+            <summary>
+            Base for every read-only query tool. Extends <see cref="T:Civil3D.Tools.Abstractions.Civil3DToolBase`2"/> with the
+            standard domain translation: <see cref="T:Civil3D.Domain.Query.QueryException"/> becomes <c>E_INVALID_PARAMETERS</c>
+            and <see cref="T:Civil3D.Domain.Errors.DomainException"/> codes map to the protocol error codes
+            (<c>NoActiveDocument</c> → <c>E_NO_ACTIVE_DOCUMENT</c>, <c>EntityNotFound</c> →
+            <c>E_OBJECT_NOT_FOUND</c>, <c>TransactionFailed</c> → <c>E_TRANSACTION_FAILED</c>, otherwise
+            <c>E_INTERNAL</c>). Raw Autodesk exceptions never cross the pipe.
+            </summary>
+            <typeparam name="TIn">Input DTO; must be a class with a parameterless constructor.</typeparam>
+            <typeparam name="TOut">Output DTO.</typeparam>
+        </member>
+        <member name="M:Civil3D.Tools.Query.QueryToolBase`2.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession)">
+            <summary>Creates the tool with its session dependency.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.QueryToolBase`2.RunQuery``1(Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Func{``0})">
+            <summary>
+            Executes a domain query, translating <see cref="T:Civil3D.Domain.Query.QueryException"/> and
+            <see cref="T:Civil3D.Domain.Errors.DomainException"/> into the matching <see cref="T:Autodesk.Mcp.Shared.Errors.BridgeException"/>.
+            </summary>
+            <typeparam name="T">The result type.</typeparam>
+            <param name="context">Per-invocation execution context.</param>
+            <param name="query">The domain service call.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.GetAlignmentTool">
+            <summary>
+            Tool <c>get_alignment</c>: returns a single alignment by its stable numeric id. Read-only.
+            Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open and E_OBJECT_NOT_FOUND when the id
+            does not exist.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetAlignmentTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Alignments.Services.IAlignmentService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="alignments">The alignment domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetAlignmentTool.ExecuteToolCoreAsync(Civil3D.Tools.Query.Dtos.IdRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.GetCogoPointTool">
+            <summary>
+            Tool <c>get_cogo_point</c>: returns a single COGO point by its stable numeric id. Read-only.
+            Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open and E_OBJECT_NOT_FOUND when the id
+            does not exist.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetCogoPointTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Cogo.Services.ICogoService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="cogo">The COGO domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetCogoPointTool.ExecuteToolCoreAsync(Civil3D.Tools.Query.Dtos.IdRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.GetCorridorTool">
+            <summary>
+            Tool <c>get_corridor</c>: returns a single corridor by its stable numeric id. Read-only.
+            Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open and E_OBJECT_NOT_FOUND when the id
+            does not exist.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetCorridorTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Corridors.Services.ICorridorService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="corridors">The corridor domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetCorridorTool.ExecuteToolCoreAsync(Civil3D.Tools.Query.Dtos.IdRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.GetPipeNetworkTool">
+            <summary>
+            Tool <c>get_pipe_network</c>: returns a single pipe network by its stable numeric id.
+            Read-only. Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open and E_OBJECT_NOT_FOUND
+            when the id does not exist.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetPipeNetworkTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Pipes.Services.IPipeService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="pipes">The pipe network domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetPipeNetworkTool.ExecuteToolCoreAsync(Civil3D.Tools.Query.Dtos.IdRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.GetProfileTool">
+            <summary>
+            Tool <c>get_profile</c>: returns a single profile by its stable numeric id. Read-only.
+            Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open and E_OBJECT_NOT_FOUND when the id
+            does not exist.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetProfileTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Profiles.Services.IProfileService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="profiles">The profile domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetProfileTool.ExecuteToolCoreAsync(Civil3D.Tools.Query.Dtos.IdRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.GetStyleTool">
+            <summary>
+            Tool <c>get_style</c>: returns a single Civil 3D style by its stable numeric id. Read-only.
+            Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open and E_OBJECT_NOT_FOUND when the id
+            does not exist.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetStyleTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Styles.Services.IStyleService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="styles">The style domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetStyleTool.ExecuteToolCoreAsync(Civil3D.Tools.Query.Dtos.IdRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.GetSurfaceTool">
+            <summary>
+            Tool <c>get_surface</c>: returns a single surface by its stable numeric id. Read-only.
+            Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open and E_OBJECT_NOT_FOUND when the id
+            does not exist.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetSurfaceTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Surfaces.Services.ISurfaceService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="surfaces">The surface domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.GetSurfaceTool.ExecuteToolCoreAsync(Civil3D.Tools.Query.Dtos.IdRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.ListAlignmentsTool">
+            <summary>
+            Tool <c>list_alignments</c>: returns a paged, filterable and sortable list of the alignments in
+            the active drawing (see <see cref="T:Civil3D.Domain.Query.QueryRequest"/> for filtering/sorting/paging syntax).
+            Read-only. Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListAlignmentsTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Alignments.Services.IAlignmentService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="alignments">The alignment domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListAlignmentsTool.ExecuteToolCoreAsync(Civil3D.Domain.Query.QueryRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.ListCogoPointsTool">
+            <summary>
+            Tool <c>list_cogo_points</c>: returns a paged, filterable and sortable list of the COGO points
+            in the active drawing (see <see cref="T:Civil3D.Domain.Query.QueryRequest"/> for filtering/sorting/paging syntax).
+            Read-only. Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListCogoPointsTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Cogo.Services.ICogoService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="cogo">The COGO domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListCogoPointsTool.ExecuteToolCoreAsync(Civil3D.Domain.Query.QueryRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.ListCorridorsTool">
+            <summary>
+            Tool <c>list_corridors</c>: returns a paged, filterable and sortable list of the corridors in
+            the active drawing (see <see cref="T:Civil3D.Domain.Query.QueryRequest"/> for filtering/sorting/paging syntax).
+            Read-only. Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListCorridorsTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Corridors.Services.ICorridorService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="corridors">The corridor domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListCorridorsTool.ExecuteToolCoreAsync(Civil3D.Domain.Query.QueryRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.ListPipeNetworksTool">
+            <summary>
+            Tool <c>list_pipe_networks</c>: returns a paged, filterable and sortable list of the pipe
+            networks in the active drawing (see <see cref="T:Civil3D.Domain.Query.QueryRequest"/> for filtering/sorting/paging
+            syntax). Read-only. Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListPipeNetworksTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Pipes.Services.IPipeService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="pipes">The pipe network domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListPipeNetworksTool.ExecuteToolCoreAsync(Civil3D.Domain.Query.QueryRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.ListProfilesTool">
+            <summary>
+            Tool <c>list_profiles</c>: returns a paged, filterable and sortable list of the profiles in the
+            active drawing (see <see cref="T:Civil3D.Domain.Query.QueryRequest"/> for filtering/sorting/paging syntax).
+            Read-only. Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListProfilesTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Profiles.Services.IProfileService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="profiles">The profile domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListProfilesTool.ExecuteToolCoreAsync(Civil3D.Domain.Query.QueryRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.ListStylesTool">
+            <summary>
+            Tool <c>list_styles</c>: returns a paged, filterable and sortable list of the Civil 3D styles
+            in the active drawing (see <see cref="T:Civil3D.Domain.Query.QueryRequest"/> for filtering/sorting/paging syntax).
+            Read-only. Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListStylesTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Styles.Services.IStyleService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="styles">The style domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListStylesTool.ExecuteToolCoreAsync(Civil3D.Domain.Query.QueryRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.ListSurfacesTool">
+            <summary>
+            Tool <c>list_surfaces</c>: returns a paged, filterable and sortable list of the surfaces in the
+            active drawing (see <see cref="T:Civil3D.Domain.Query.QueryRequest"/> for filtering/sorting/paging syntax).
+            Read-only. Fails with E_NO_ACTIVE_DOCUMENT when no drawing is open.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListSurfacesTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Surfaces.Services.ISurfaceService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="surfaces">The surface domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.ListSurfacesTool.ExecuteToolCoreAsync(Civil3D.Domain.Query.QueryRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Query.Tools.SearchObjectsTool">
+            <summary>
+            Tool <c>search_objects</c>: free-text search across the selected entity kinds in the active
+            drawing. Matches the object name and description (case-insensitive contains); when the kind
+            carries a style reference, the resolved style name is also matched. Returns typed
+            <see cref="T:Civil3D.Tools.Query.Dtos.ObjectReference"/> hits. No geometry searching. The <c>Layer</c> field is not yet
+            available from the domain DTOs and is always null. Read-only; fails with E_NO_ACTIVE_DOCUMENT
+            when no drawing is open and E_INVALID_PARAMETERS for an empty query or unknown kind.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.SearchObjectsTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Alignments.Services.IAlignmentService,Civil3D.Domain.Surfaces.Services.ISurfaceService,Civil3D.Domain.Profiles.Services.IProfileService,Civil3D.Domain.Corridors.Services.ICorridorService,Civil3D.Domain.Pipes.Services.IPipeService,Civil3D.Domain.Cogo.Services.ICogoService,Civil3D.Domain.Styles.Services.IStyleService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="alignments">The alignment domain service.</param>
+            <param name="surfaces">The surface domain service.</param>
+            <param name="profiles">The profile domain service.</param>
+            <param name="corridors">The corridor domain service.</param>
+            <param name="pipes">The pipe network domain service.</param>
+            <param name="cogo">The COGO domain service.</param>
+            <param name="styles">The style domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Query.Tools.SearchObjectsTool.ExecuteToolCoreAsync(Civil3D.Domain.Query.SearchRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

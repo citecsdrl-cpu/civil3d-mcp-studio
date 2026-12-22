@@ -1,0 +1,17 @@
+{
+  "name": "civil3d-cloud-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Agente local Windows (Node SEA) que conecta el Named Pipe de Civil3D.Bridge con Civil 3D MCP Studio (WSS /ws-agent).",
+  "scripts": {
+    "start": "node src/index.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "postject": "^1.0.0-alpha.6"
+  }
+}

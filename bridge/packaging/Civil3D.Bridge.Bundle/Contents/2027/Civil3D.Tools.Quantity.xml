@@ -1,0 +1,460 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Quantity</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Quantity.Analysis.QuantityCalculator">
+            <summary>
+            Pure, Autodesk-free calculation engine for the quantity takeoff report. Turns a materialized
+            <see cref="T:Civil3D.Tools.Quantity.Analysis.QuantityData"/> snapshot into the drawing overview, per-item quantity lines,
+            per-category roll-ups and aggregate statistics. The class holds no state; every calculation
+            is a static method, so it is trivially testable. Only metrics exposed by the existing domain
+            DTOs are produced — nothing is invented, and no geometry is computed.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Analysis.QuantityCalculator.Calculate(Civil3D.Tools.Quantity.Analysis.QuantityData)">
+            <summary>Runs every quantity calculation over the given data in a single pass.</summary>
+            <param name="data">The materialized drawing and domain data.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Analysis.QuantityData">
+            <summary>
+            Immutable snapshot of everything the quantity calculator inspects: the active drawing, the
+            lightweight drawing statistics and the materialized domain collections. Produced by the
+            workflow's collection step and consumed by <see cref="T:Civil3D.Tools.Quantity.Analysis.QuantityCalculator"/>. Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Analysis.QuantityData.Drawing">
+            <summary>The active drawing snapshot.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Analysis.QuantityData.Statistics">
+            <summary>The lightweight drawing statistics; null when unavailable.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Analysis.QuantityData.Alignments">
+            <summary>All alignments in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Analysis.QuantityData.Profiles">
+            <summary>All profiles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Analysis.QuantityData.Surfaces">
+            <summary>All surfaces in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Analysis.QuantityData.Corridors">
+            <summary>All corridors in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Analysis.QuantityData.PipeNetworks">
+            <summary>All pipe networks in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Analysis.QuantityData.CogoPoints">
+            <summary>All COGO points in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Analysis.QuantityData.Styles">
+            <summary>All styles in the drawing.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Analysis.QuantityTakeoffResult">
+            <summary>
+            The calculation-engine output: the drawing overview, the quantity line items, the per-category
+            roll-ups and the aggregate statistics. Immutable; produced by
+            <see cref="M:Civil3D.Tools.Quantity.Analysis.QuantityCalculator.Calculate(Civil3D.Tools.Quantity.Analysis.QuantityData)"/>.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Analysis.QuantityTakeoffResult.#ctor(Civil3D.Tools.Quantity.Dtos.QuantityOverview,System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Quantity.Dtos.QuantityItem},System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Quantity.Dtos.QuantitySummary},Civil3D.Tools.Quantity.Dtos.QuantityStatistics)">
+            <summary>
+            The calculation-engine output: the drawing overview, the quantity line items, the per-category
+            roll-ups and the aggregate statistics. Immutable; produced by
+            <see cref="M:Civil3D.Tools.Quantity.Analysis.QuantityCalculator.Calculate(Civil3D.Tools.Quantity.Analysis.QuantityData)"/>.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Dtos.QuantityCategory">
+            <summary>
+            The engineering discipline a quantity line item belongs to. The report groups items by
+            category and rolls up per-category totals so callers can see both the raw item list and the
+            summary.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.Quantity.Dtos.QuantityCategory.Alignments">
+            <summary>Civil 3D alignments (centerlines, offsets, …).</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Quantity.Dtos.QuantityCategory.Profiles">
+            <summary>Profiles (existing ground, layout).</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Quantity.Dtos.QuantityCategory.Surfaces">
+            <summary>Surfaces (TIN, grid, …).</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Quantity.Dtos.QuantityCategory.Corridors">
+            <summary>Corridors and their assemblies.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Quantity.Dtos.QuantityCategory.Pipes">
+            <summary>Pipe networks, including their pipes and structures.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Quantity.Dtos.QuantityCategory.CogoPoints">
+            <summary>COGO (survey) points.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Quantity.Dtos.QuantityCategory.Styles">
+            <summary>Styles and labelling configuration.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Quantity.Dtos.QuantityCategory.Drawing">
+            <summary>Drawing-level tables and counts (layers, blocks, xrefs, entities, …).</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Dtos.QuantityItem">
+            <summary>
+            One quantity line item: a named measurement within a category. Items are produced by the
+            pure calculation engine over the materialized domain data; no Autodesk types are exposed.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityItem.Category">
+            <summary>The discipline this item belongs to.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityItem.Key">
+            <summary>A stable machine-readable item key, for example <c>alignment.total_length</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityItem.Label">
+            <summary>A human-readable label, for example <c>Total alignment length</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityItem.Quantity">
+            <summary>The measured value.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityItem.Unit">
+            <summary>The unit of measure.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityItem.Detail">
+            <summary>Optional detail, for example a breakdown of how the quantity was derived.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Dtos.QuantityOverview">
+            <summary>
+            The drawing identity section of the quantity takeoff report, copied from the active-drawing
+            snapshot so the report is self-contained and Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityOverview.DrawingName">
+            <summary>The file name of the inspected drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityOverview.DrawingPath">
+            <summary>The full path of the inspected drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityOverview.DrawingVersion">
+            <summary>The DWG file format version, for example <c>AC1032</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityOverview.Civil3DVersion">
+            <summary>The host Civil 3D application version, for example <c>25.0</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityOverview.IsModified">
+            <summary>True when the drawing contains unsaved changes.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityOverview.IsReadOnly">
+            <summary>True when the drawing file is read-only.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityOverview.IsModelSpaceActive">
+            <summary>True when model space is the active space.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityOverview.DatabaseFingerprint">
+            <summary>A stable fingerprint of the database content.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityOverview.OpenDocumentsCount">
+            <summary>The number of documents currently open in the application.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Dtos.QuantityStatistics">
+            <summary>
+            Aggregate statistics across all disciplines: total domain objects, total measured linear
+            length, total pipes/structures/surface points/corridor surfaces and the drawing entity
+            volume. Every value is derived from the existing domain DTOs; metrics that are not available
+            through the current services are omitted rather than invented.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityStatistics.TotalDomainObjects">
+            <summary>The total number of domain objects across all inspected collections.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityStatistics.TotalLinearLength">
+            <summary>The total measured linear length of alignments and profiles, in drawing units.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityStatistics.TotalSurfacePoints">
+            <summary>The total number of surface definition points.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityStatistics.TotalCorridorBaselines">
+            <summary>The total number of corridor baselines.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityStatistics.TotalCorridorSurfaces">
+            <summary>The total number of corridor surfaces.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityStatistics.TotalPipes">
+            <summary>The total number of pipes across all pipe networks.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityStatistics.TotalStructures">
+            <summary>The total number of structures across all pipe networks.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityStatistics.LockedCogoPointCount">
+            <summary>The total number of locked COGO points.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityStatistics.TotalEntities">
+            <summary>The total number of drawing entities (model and paper space).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityStatistics.ApproximateDrawingSizeBytes">
+            <summary>The approximate on-disk drawing size in bytes; 0 when unavailable.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Dtos.QuantitySummary">
+            <summary>
+            Per-category roll-up of the quantity items: the number of items measured in the category and
+            the sum of their quantities. Only <c>Count</c>-unit items are summed into
+            <see cref="P:Civil3D.Tools.Quantity.Dtos.QuantitySummary.TotalQuantity"/>; measured lengths and sizes are reported in their own items so the
+            aggregate stays dimensionally meaningful.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantitySummary.Category">
+            <summary>The category being summarized.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantitySummary.ItemCount">
+            <summary>The number of line items in the category.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantitySummary.TotalQuantity">
+            <summary>The sum of count-unit quantities in the category.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantitySummary.TotalLabel">
+            <summary>A human-readable total label, for example <c>2 objects</c>.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Dtos.QuantityTakeoffReport">
+            <summary>
+            The <c>quantity_takeoff_report</c> result: a structured, read-only quantity summary of the
+            active Civil 3D drawing. Combines drawing identity, the per-item quantity lines, per-category
+            roll-ups, aggregate statistics and execution accounting. Immutable and Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityTakeoffReport.Overview">
+            <summary>The drawing identity section.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityTakeoffReport.Items">
+            <summary>The quantity line items, ordered by category then key.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityTakeoffReport.Summaries">
+            <summary>Per-category roll-ups of the line items.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityTakeoffReport.Statistics">
+            <summary>Aggregate statistics across all disciplines.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.QuantityTakeoffReport.Execution">
+            <summary>Timing and step accounting for the workflow run.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Dtos.QuantityUnit">
+            <summary>
+            The unit of measure of a quantity line item. Kept to a small closed set so the report stays
+            serializable and machine-readable; future phases that add area/volume metrics extend this
+            enum (and the calculation engine) together.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.Quantity.Dtos.QuantityUnit.Count">
+            <summary>A count of objects; the default unit.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Quantity.Dtos.QuantityUnit.Length">
+            <summary>A linear measure in drawing units.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Quantity.Dtos.QuantityUnit.Bytes">
+            <summary>A binary measure of file size in bytes.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Dtos.WorkflowExecutionSummary">
+            <summary>
+            Timing and step accounting for the workflow run that produced the report.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.WorkflowExecutionSummary.WorkflowName">
+            <summary>The workflow name, <c>quantity.takeoff.report</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.WorkflowExecutionSummary.StartedAtUtc">
+            <summary>UTC timestamp when the workflow started.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.WorkflowExecutionSummary.FinishedAtUtc">
+            <summary>UTC timestamp when the report was generated.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.WorkflowExecutionSummary.Elapsed">
+            <summary>Total execution duration.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.WorkflowExecutionSummary.TotalSteps">
+            <summary>The total number of workflow steps.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Dtos.WorkflowExecutionSummary.CompletedSteps">
+            <summary>The number of steps that completed.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Tools.QuantityTakeoffReportTool">
+            <summary>
+            Tool <c>quantity_takeoff_report</c>: produces a structured, read-only quantity summary of the
+            active Civil 3D drawing — object inventories by discipline, per-item quantity lines,
+            per-category roll-ups and aggregate statistics (alignment/profile lengths, surface points,
+            corridor baselines/surfaces, pipes and structures, COGO points, style usage and drawing-level
+            counts). Runs through the workflow framework with progress reporting, cancellation and
+            structured logging. Fails with <c>E_NO_ACTIVE_DOCUMENT</c> when no drawing is open.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Tools.QuantityTakeoffReportTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Workflows.IWorkflowDispatcher,System.IServiceProvider)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The workflow dispatcher (validation, permission, timeout, progress, events).</param>
+            <param name="services">The container exposed to workflow steps via the context.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Tools.QuantityTakeoffReportTool.CreateWorkflow(Autodesk.Mcp.Sdk.Tools.EmptyParameters,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Tools.QuantityTakeoffReportTool.MapResult(Civil3D.Domain.Workflows.WorkflowResult{Civil3D.Tools.Quantity.Dtos.QuantityTakeoffReport})">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflow">
+            <summary>
+            The <c>quantity_takeoff_report</c> workflow: collects drawing and domain data through existing
+            domain services, runs the pure <see cref="T:Civil3D.Tools.Quantity.Analysis.QuantityCalculator"/> and generates the quantity
+            report. Read-only end to end. Steps resolve their dependencies from the workflow context; the
+            tool creates a fresh workflow instance per invocation.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflow.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflow.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflow.Timeout">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflow.Steps">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflow.State">
+            <summary>The per-execution shared state written by the steps.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflow.#ctor">
+            <summary>Creates the workflow with its steps and shared state.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowHandler">
+            <summary>
+            Runs the quantity-takeoff workflow. The base class executes the ordered steps (which collect,
+            calculate and compose the report); this handler only returns the report the steps produced.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowHandler.ProduceResultAsync(Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflow,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState">
+            <summary>
+            Mutable working state shared between the steps of one quantity-takeoff workflow execution. A
+            fresh instance is created with every workflow; it is never reused across runs, so the mutable
+            collections are safe. Steps write materialized DTOs here; the report step composes them.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState.Drawing">
+            <summary>The active drawing snapshot collected by the drawing step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState.Statistics">
+            <summary>The lightweight drawing statistics collected by the drawing step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState.Alignments">
+            <summary>All alignments in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState.Profiles">
+            <summary>All profiles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState.Surfaces">
+            <summary>All surfaces in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState.Corridors">
+            <summary>All corridors in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState.PipeNetworks">
+            <summary>All pipe networks in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState.CogoPoints">
+            <summary>All COGO points in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState.Styles">
+            <summary>All styles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState.Result">
+            <summary>The calculation output produced by the calculation step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState.Report">
+            <summary>The final report produced by the report step.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Workflow.ValidateInputStep">
+            <summary>
+            The five stages of the quantity-takeoff workflow. Steps resolve their domain services from the
+            workflow context (never Autodesk APIs), report progress and honour cancellation between
+            reads. The dispatcher's completion milestone is the sixth spec stage, "Complete".
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.ValidateInputStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.ValidateInputStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Workflow.CollectDrawingInformationStep">
+            <summary>Collects the active drawing snapshot and the lightweight drawing statistics.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.CollectDrawingInformationStep.#ctor(Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState)">
+            <summary>Collects the active drawing snapshot and the lightweight drawing statistics.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.CollectDrawingInformationStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.CollectDrawingInformationStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Workflow.CollectDomainDataStep">
+            <summary>Materializes every domain collection through the existing read-only domain services.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.CollectDomainDataStep.#ctor(Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState)">
+            <summary>Materializes every domain collection through the existing read-only domain services.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.CollectDomainDataStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.CollectDomainDataStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Workflow.CalculateQuantitiesStep">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.Quantity.Analysis.QuantityCalculator"/> over the collected data.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.CalculateQuantitiesStep.#ctor(Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState)">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.Quantity.Analysis.QuantityCalculator"/> over the collected data.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.CalculateQuantitiesStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.CalculateQuantitiesStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Workflow.AggregateResultsStep">
+            <summary>
+            Progress/logging milestone for the aggregation stage. The calculator already produced the
+            per-category summaries in <see cref="T:Civil3D.Tools.Quantity.Workflow.CalculateQuantitiesStep"/>; this step reports the stage
+            and logs the roll-up counts so callers see the spec's "Aggregate Results" stage.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.AggregateResultsStep.#ctor(Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState)">
+            <summary>
+            Progress/logging milestone for the aggregation stage. The calculator already produced the
+            per-category summaries in <see cref="T:Civil3D.Tools.Quantity.Workflow.CalculateQuantitiesStep"/>; this step reports the stage
+            and logs the roll-up counts so callers see the spec's "Aggregate Results" stage.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.AggregateResultsStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.AggregateResultsStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Workflow.GenerateReportStep">
+            <summary>Composes the final report from the collected data, calculation and execution summary.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.GenerateReportStep.#ctor(Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState,System.Int32)">
+            <summary>Composes the final report from the collected data, calculation and execution summary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Quantity.Workflow.GenerateReportStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.GenerateReportStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowStateExtensions">
+            <summary>Counts the materialized domain objects held by the state.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowStateExtensions.ObjectCount(Civil3D.Tools.Quantity.Workflow.QuantityTakeoffWorkflowState)">
+            <summary>The total number of domain objects collected so far.</summary>
+        </member>
+    </members>
+</doc>

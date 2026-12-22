@@ -1,0 +1,197 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Drawing</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto">
+            <summary>
+            The immutable result of <c>drawing_info</c>: identity, state and version metadata of the active
+            drawing. Serialized to the wire by the dispatcher; never mutated after creation.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.DrawingName">
+            <summary>The file name of the active drawing, for example <c>Site-Plan.dwg</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.DrawingPath">
+            <summary>The full path of the active drawing file.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.DrawingVersion">
+            <summary>The DWG file format version, for example <c>AC1032</c> (AutoCAD 2025).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.IsModified">
+            <summary>True when the drawing contains unsaved changes.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.IsReadOnly">
+            <summary>True when the drawing file is read-only.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.CurrentLayout">
+            <summary>The name of the currently active layout, for example <c>Model</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.IsModelSpaceActive">
+            <summary>True when model space is the active space.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.DatabaseFingerprint">
+            <summary>A stable fingerprint of the database content, for change detection.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.Civil3DVersion">
+            <summary>The version of the host Civil 3D application, for example <c>25.0</c> for Civil 3D 2025.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.BridgeVersion">
+            <summary>The semantic version of the bridge assembly.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.ProtocolVersion">
+            <summary>The protocol version spoken by the bridge (semantic version string).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.SdkVersion">
+            <summary>The semantic version of the SDK the bridge is built against.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.OpenDocumentsCount">
+            <summary>The number of documents currently open in the application.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.CurrentDocumentName">
+            <summary>The file name of the current document (equals <see cref="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.DrawingName"/> for the active document).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.CurrentDocumentPath">
+            <summary>The full path of the current document (equals <see cref="P:Civil3D.Tools.Drawing.Dtos.DrawingInfoDto.DrawingPath"/> for the active document).</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto">
+            <summary>
+            The immutable result of <c>drawing_summary</c>: fast symbol-table and space counts of the active
+            drawing. Serialized to the wire by the dispatcher; never mutated after creation.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.LayerCount">
+            <summary>Number of entries in the layer table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.BlockCount">
+            <summary>Number of entries in the block table (includes model space, paper space and all blocks).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.XRefCount">
+            <summary>Number of block table records that are external references (xrefs).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.EntityCount">
+            <summary>Total entities in model space and all paper space layouts.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.ModelSpaceEntityCount">
+            <summary>Number of entities in model space.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.PaperSpaceEntityCount">
+            <summary>Number of entities in all paper space layouts combined.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.ViewportCount">
+            <summary>Number of viewport objects in all paper space layouts.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.TextStyleCount">
+            <summary>Number of entries in the text style table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.DimensionStyleCount">
+            <summary>Number of entries in the dimension style table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.LinetypeCount">
+            <summary>Number of entries in the linetype table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.RegisteredApplicationCount">
+            <summary>Number of entries in the registered application table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.DictionaryCount">
+            <summary>Number of dictionaries under the named objects dictionary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.DrawingSummaryDto.ApproximateDrawingSizeBytes">
+            <summary>Approximate on-disk size of the drawing file in bytes; 0 when the file is unsaved or unavailable.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Drawing.Dtos.SaveDrawingRequest">
+            <summary>
+            Input of <c>save_drawing</c>: whether the current view should be zoomed to the drawing extents
+            after the save. Defaults to true so geometry created just before the save is visible.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Drawing.Dtos.SaveDrawingRequest.ZoomExtents">
+            <summary>When true (default), zoom the current view to the drawing extents after saving.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Drawing.Services.AutodeskCivil3DSession">
+            <summary>
+            Real <see cref="T:Civil3D.Tools.Abstractions.ICivil3DSession"/> implementation: reads the active document from
+            <c>Application.DocumentManager</c>. Must only be invoked on the application context (the tool
+            dispatcher guarantees this for <see cref="T:Civil3D.Tools.Abstractions.Civil3DToolBase`2"/>-derived tools). The
+            snapshot is read once per call and contains no live Autodesk object references.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Drawing.Services.AutodeskCivil3DSession.GetActiveDrawing">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Drawing.Services.AutodeskDrawingStatisticsService">
+            <summary>
+            Real <see cref="T:Civil3D.Tools.Abstractions.IDrawingStatisticsService"/> implementation. Opens a single read-only transaction
+            over the active database, reads every counter once (symbol tables by iteration, model/paper space
+            entity counts by block table record enumeration — never opening individual entities), commits and
+            disposes. No geometry analysis and no editing. Failures are mapped to <c>E_TRANSACTION_FAILED</c>.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Drawing.Services.AutodeskDrawingStatisticsService.GetStatistics(Civil3D.Tools.Abstractions.ActiveDrawing,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Drawing.Services.AutodeskSaveDrawingService">
+            <summary>
+            Real <see cref="T:Civil3D.Tools.Abstractions.ISaveDrawingService"/>: saves the active drawing in place via
+            <c>Database.SaveAs</c> and, when requested, zooms the current view to the drawing extents
+            (<c>ZOOM Extents</c>) so geometry created just before the save is visible. Must run on the
+            application context (the tool dispatcher guarantees this). The zoom happens before the save so
+            the refreshed view is persisted with the drawing.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Drawing.Services.AutodeskSaveDrawingService.Save(Civil3D.Tools.Abstractions.ActiveDrawing,System.Boolean,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Drawing.Tools.DrawingInfoTool">
+            <summary>
+            Tool <c>drawing_info</c>: returns identity, state and version metadata of the active drawing
+            (name, path, DWG version, modification/read-only state, current layout, model-space status,
+            database fingerprint, Civil 3D version, bridge/protocol/SDK versions and open-document counts).
+            Read-only. Requires an active document; otherwise returns <c>E_NO_ACTIVE_DOCUMENT</c>.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Drawing.Tools.DrawingInfoTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Autodesk.Mcp.Sdk.Hosting.IEndpointInfoProvider)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="bridgeInfo">Bridge identity provider (bridge, protocol and SDK versions).</param>
+        </member>
+        <member name="M:Civil3D.Tools.Drawing.Tools.DrawingInfoTool.ExecuteToolCoreAsync(Autodesk.Mcp.Sdk.Tools.EmptyParameters,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Drawing.Tools.DrawingSummaryTool">
+            <summary>
+            Tool <c>drawing_summary</c>: returns a fast, read-only summary of the active drawing — symbol
+            table counts (layers, blocks, text/dimension styles, linetypes, registered applications),
+            model and paper space entity counts, viewport count, external-reference count, named-object
+            dictionary count and the approximate on-disk size. No geometry analysis. Requires an active
+            document; otherwise returns <c>E_NO_ACTIVE_DOCUMENT</c>.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Drawing.Tools.DrawingSummaryTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Tools.Abstractions.IDrawingStatisticsService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="statistics">Drawing statistics service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Drawing.Tools.DrawingSummaryTool.ExecuteToolCoreAsync(Autodesk.Mcp.Sdk.Tools.EmptyParameters,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Drawing.Tools.SaveDrawingTool">
+            <summary>
+            Tool <c>save_drawing</c>: persists the active drawing to its current path so newly created
+            objects (for example pipes) survive a restart, and by default zooms the current view to the
+            drawing extents so that geometry is immediately visible. Fails with E_NO_ACTIVE_DOCUMENT when
+            no drawing is open and E_TRANSACTION_FAILED when the drawing is read-only or has never been
+            saved (save it once from Civil 3D first).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Drawing.Tools.SaveDrawingTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Tools.Abstractions.ISaveDrawingService)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="save">Drawing save service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Drawing.Tools.SaveDrawingTool.ExecuteToolCoreAsync(Civil3D.Tools.Drawing.Dtos.SaveDrawingRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

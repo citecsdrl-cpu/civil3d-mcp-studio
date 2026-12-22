@@ -1,0 +1,576 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Export</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Export.Abstractions.Civil3DLandXmlExporter">
+            <summary>
+            The production ILandXmlExporter. The Civil 3D managed LandXML export path requires a live
+            interactive document context and is not exposed through the read-only workflow layer of this
+            platform, so this implementation honestly reports a structured not-supported result with the
+            reason instead of inventing export behavior. A future Autodesk-backed exporter assembly
+            (referencing the conditional AeccDbMgd assemblies like the domain data sources) can swap in
+            behind this same interface; the workflow depends only on ILandXmlExporter, so substitution is
+            transparent.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Abstractions.Civil3DLandXmlExporter.#ctor(Microsoft.Extensions.Logging.ILogger{Civil3D.Tools.Export.Abstractions.Civil3DLandXmlExporter})">
+            <summary>Creates the exporter.</summary>
+            <param name="logger">The workflow logger for the not-supported notice.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Abstractions.Civil3DLandXmlExporter.Export(Civil3D.Tools.Export.Abstractions.LandXmlExportData)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Export.Abstractions.ILandXmlExporter">
+            <summary>
+            Writes Civil 3D objects into a LandXML file. The workflow depends only on this contract,
+            never on Autodesk export APIs; the production implementation isolates the platform's export
+            capability (or its absence) behind this boundary so tests can substitute fakes.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Abstractions.ILandXmlExporter.Export(Civil3D.Tools.Export.Abstractions.LandXmlExportData)">
+            <summary>Exports the included object types to <see cref="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.OutputPath"/>.</summary>
+            <param name="data">The validated request options and collected object counts.</param>
+            <returns>The export outcome; never throws for unsupported object types (those are skipped).</returns>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Abstractions.LandXmlExportData">
+            <summary>
+            Immutable snapshot a <see cref="T:Civil3D.Tools.Export.Abstractions.ILandXmlExporter"/> consumes: the validated request options
+            plus the object counts collected once from the domain services. The exporter decides which of
+            the included types it can actually write and reports the rest as skipped.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.OutputPath">
+            <summary>The output file path (validated).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.OverwriteExisting">
+            <summary>Whether an existing file at the output path may be replaced.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.IncludeAlignments">
+            <summary>Include alignments when true.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.IncludeProfiles">
+            <summary>Include profiles when true.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.IncludeSurfaces">
+            <summary>Include surfaces when true.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.IncludeCorridors">
+            <summary>Include corridors when true (support-dependent).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.IncludePipeNetworks">
+            <summary>Include pipe networks when true (support-dependent).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.AlignmentCount">
+            <summary>Alignments present in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.ProfileCount">
+            <summary>Profiles present in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.SurfaceCount">
+            <summary>Surfaces present in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.CorridorCount">
+            <summary>Corridors present in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportData.PipeNetworkCount">
+            <summary>Pipe networks present in the drawing.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Abstractions.LandXmlExportResult">
+            <summary>
+            The exporter output: the written file's location and size, the objects exported and skipped,
+            or a structured not-supported result with the reason.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportResult.Status">
+            <summary>Whether the export completed or is not supported.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportResult.Reason">
+            <summary>Reason for a not-supported result; null when the export completed.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportResult.OutputPath">
+            <summary>The output file path.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportResult.FileSizeBytes">
+            <summary>Size of the written file in bytes; 0 when not supported.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportResult.ExportedObjects">
+            <summary>Objects written into the file.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportResult.SkippedObjects">
+            <summary>Objects the exporter could not write, with reasons.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Abstractions.LandXmlExportResult.CompletedAtUtc">
+            <summary>UTC timestamp when the export finished; null when not supported.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Abstractions.LandXmlExportStatus">
+            <summary>
+            Whether the exporter wrote the LandXML file or reported that no reliable export path exists.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.Export.Abstractions.LandXmlExportStatus.Exported">
+            <summary>The LandXML file was written successfully.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Export.Abstractions.LandXmlExportStatus.NotSupported">
+            <summary>
+            The underlying API does not expose a reliable export path; the result carries a structured
+            reason instead of invented output.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Analysis.LandXmlAnalysisResult">
+            <summary>
+            The analyzer output: the export summary, per-type statistics and recommendations. Immutable;
+            produced by <see cref="M:Civil3D.Tools.Export.Analysis.LandXmlExportAnalyzer.Analyze(Civil3D.Tools.Export.Abstractions.LandXmlExportData,Civil3D.Tools.Export.Abstractions.LandXmlExportResult)"/>.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Analysis.LandXmlAnalysisResult.Summary">
+            <summary>The headline export summary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Analysis.LandXmlAnalysisResult.Statistics">
+            <summary>Per-type object counts and export totals.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Analysis.LandXmlAnalysisResult.Recommendations">
+            <summary>Recommendations derived from the outcome.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Analysis.LandXmlExportAnalyzer">
+            <summary>
+            Pure, Autodesk-free analysis engine for the LandXML export report. Turns the collected object
+            counts and the exporter output into the report pieces: the export summary (written or
+            not-supported), per-type statistics and recommendations derived only from the actual outcome.
+            The class holds no state; every method is static, so it is trivially testable.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Analysis.LandXmlExportAnalyzer.Analyze(Civil3D.Tools.Export.Abstractions.LandXmlExportData,Civil3D.Tools.Export.Abstractions.LandXmlExportResult)">
+            <summary>Analyzes the export outcome for the report.</summary>
+            <param name="data">The validated request options and collected object counts.</param>
+            <param name="result">The exporter output.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Analysis.LandXmlOutputValidationResult">
+            <summary>
+            The result of validating an exported file: existence, size and basic XML well-formedness.
+            Full LandXML schema validation is out of scope for this phase.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Analysis.LandXmlOutputValidationResult.Exists">
+            <summary>True when a file exists at the expected path.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Analysis.LandXmlOutputValidationResult.FileSizeBytes">
+            <summary>Size of the file in bytes; 0 when missing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Analysis.LandXmlOutputValidationResult.IsWellFormedXml">
+            <summary>True when the file parses as well-formed XML.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Analysis.LandXmlOutputValidationResult.IsValid">
+            <summary>True when the file exists, is non-empty and parses as well-formed XML.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Analysis.LandXmlOutputValidator">
+            <summary>
+            Validates an exported LandXML file after the export: existence, non-zero size and basic XML
+            well-formedness (a full parse). This is the only file-system-touching helper in the analysis
+            folder; it is deliberately separated from the pure analyzer so it can be tested with temp
+            files.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Analysis.LandXmlOutputValidator.Validate(System.String)">
+            <summary>Validates the file at the given path.</summary>
+            <param name="path">The expected output file path.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Dtos.ExportedObject">
+            <summary>
+            One object the exporter successfully wrote into the LandXML file.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportedObject.Type">
+            <summary>The object type, for example <c>Alignment</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportedObject.Name">
+            <summary>The object name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportedObject.Id">
+            <summary>The object id, when available.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Dtos.ExportRecommendation">
+            <summary>
+            A recommendation derived from the export outcome, for example to review skipped objects or
+            to run the export interactively when the installed API does not support it.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportRecommendation.Title">
+            <summary>A concise title.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportRecommendation.Description">
+            <summary>Why the recommendation was produced.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportRecommendation.Severity">
+            <summary>How important the recommendation is.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportRecommendation.SuggestedAction">
+            <summary>The action to take.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Dtos.ExportSeverity">
+            <summary>
+            Severity of an export finding, ordered from benign observation to blocking problem. Used on
+            recommendations so callers can prioritise review.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.Export.Dtos.ExportSeverity.Information">
+            <summary>Informational observation; no action required.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Export.Dtos.ExportSeverity.Warning">
+            <summary>Potential issue worth reviewing.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Export.Dtos.ExportSeverity.Error">
+            <summary>Definite problem that should be resolved.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Export.Dtos.ExportSeverity.Critical">
+            <summary>Problem that blocks downstream use.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Dtos.ExportStatistics">
+            <summary>
+            Aggregate object counts for the export run: how many of each type the drawing contains (the
+            collected counts), how many were exported and how many were skipped.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportStatistics.AlignmentCount">
+            <summary>Alignments present in the drawing (collected).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportStatistics.ProfileCount">
+            <summary>Profiles present in the drawing (collected).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportStatistics.SurfaceCount">
+            <summary>Surfaces present in the drawing (collected).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportStatistics.CorridorCount">
+            <summary>Corridors present in the drawing (collected).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportStatistics.PipeNetworkCount">
+            <summary>Pipe networks present in the drawing (collected).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportStatistics.TotalCollected">
+            <summary>Total objects considered for export.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportStatistics.ExportedCount">
+            <summary>Objects written to the file.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportStatistics.SkippedCount">
+            <summary>Objects skipped by the exporter.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Dtos.ExportSummary">
+            <summary>
+            The headline export result: whether the file was written (or reported as not supported),
+            where it was written, its size and how many objects were exported and skipped.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportSummary.Status">
+            <summary>Overall status: <c>Exported</c> or <c>Not Supported</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportSummary.OutputPath">
+            <summary>The output file path.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportSummary.FileSizeBytes">
+            <summary>Size of the written file in bytes; 0 when not supported.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportSummary.ExportedCount">
+            <summary>Objects written to the file.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportSummary.SkippedCount">
+            <summary>Objects the exporter could not write.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.ExportSummary.NotSupportedReason">
+            <summary>Reason for a not-supported result; null when the export completed.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Dtos.LandXmlExportReport">
+            <summary>
+            The <c>export_landxml</c> result: a structured, read-only report of a LandXML export
+            attempt. Combines the export summary (written or not-supported), per-type statistics, the
+            exported and skipped object lists, recommendations and the execution summary. Immutable and
+            Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportReport.Summary">
+            <summary>The headline export summary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportReport.Statistics">
+            <summary>Per-type object counts and export totals.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportReport.ExportedObjects">
+            <summary>Objects written into the file.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportReport.SkippedObjects">
+            <summary>Objects the exporter could not write, with reasons.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportReport.Recommendations">
+            <summary>Recommendations derived from the outcome.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportReport.Execution">
+            <summary>Timing and step accounting for the workflow run.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Dtos.LandXmlExportRequest">
+            <summary>
+            Input for <c>export_landxml</c>: where to write the LandXML file, which object types to
+            include, and whether an existing file may be overwritten. Alignments, profiles and surfaces
+            are included by default; corridors and pipe networks default to off because support for them
+            depends on the installed API. Immutable and Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportRequest.OutputPath">
+            <summary>The full output file path (required; must end in <c>.xml</c>).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportRequest.IncludeAlignments">
+            <summary>Include alignments when true (default).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportRequest.IncludeProfiles">
+            <summary>Include profiles when true (default).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportRequest.IncludeSurfaces">
+            <summary>Include surfaces when true (default).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportRequest.IncludeCorridors">
+            <summary>Include corridors when true (default false; support-dependent).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportRequest.IncludePipeNetworks">
+            <summary>Include pipe networks when true (default false; support-dependent).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.LandXmlExportRequest.OverwriteExisting">
+            <summary>Allow replacing an existing file at <see cref="P:Civil3D.Tools.Export.Dtos.LandXmlExportRequest.OutputPath"/> (default false).</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Dtos.SkippedObject">
+            <summary>
+            An object the exporter could not write (for example an object type the installed API does
+            not support) plus the reason it was skipped.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.SkippedObject.Type">
+            <summary>The object type, for example <c>Corridor</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.SkippedObject.Name">
+            <summary>The object name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.SkippedObject.Id">
+            <summary>The object id, when available.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.SkippedObject.Reason">
+            <summary>Why the object was skipped.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Dtos.WorkflowExecutionSummary">
+            <summary>
+            Timing and step accounting for the workflow run that produced the report.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.WorkflowExecutionSummary.WorkflowName">
+            <summary>The workflow name, <c>landxml.export</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.WorkflowExecutionSummary.StartedAtUtc">
+            <summary>UTC timestamp when the workflow started.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.WorkflowExecutionSummary.FinishedAtUtc">
+            <summary>UTC timestamp when the report was generated.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.WorkflowExecutionSummary.Elapsed">
+            <summary>Total execution duration.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.WorkflowExecutionSummary.TotalSteps">
+            <summary>The total number of workflow steps.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Dtos.WorkflowExecutionSummary.CompletedSteps">
+            <summary>The number of steps that completed.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Tools.ExportLandXmlTool">
+            <summary>
+            Tool <c>export_landxml</c>: exports the included Civil 3D object types into a LandXML file
+            and produces a structured, read-only export report — the written file's location and size
+            (or a structured not-supported result when the installed API exposes no reliable export
+            path), per-type statistics, the exported and skipped object lists and recommendations. The
+            drawing is never modified. Runs through the workflow framework with progress reporting,
+            cancellation and structured logging. Fails with <c>E_NO_ACTIVE_DOCUMENT</c> when no drawing
+            is open and <c>E_INVALID_PARAMETERS</c> when the inputs are invalid.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Tools.ExportLandXmlTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Workflows.IWorkflowDispatcher,System.IServiceProvider)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The workflow dispatcher (validation, permission, timeout, progress, events).</param>
+            <param name="services">The container exposed to workflow steps via the context.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Tools.ExportLandXmlTool.CreateWorkflow(Civil3D.Tools.Export.Dtos.LandXmlExportRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Export.Tools.ExportLandXmlTool.MapResult(Civil3D.Domain.Workflows.WorkflowResult{Civil3D.Tools.Export.Dtos.LandXmlExportReport})">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflow">
+            <summary>
+            The <c>export_landxml</c> workflow: validates the request, collects the object counts once
+            through the read-only domain services, builds the export snapshot, runs the
+            <see cref="T:Civil3D.Tools.Export.Abstractions.ILandXmlExporter"/> (never the Civil 3D export APIs directly), validates the
+            written file and composes the export report. Creates an external file only; the drawing is
+            never modified. Steps resolve their dependencies from the workflow context; the tool creates
+            a fresh workflow instance per invocation. Requires <see cref="F:Civil3D.Domain.Commands.CommandPermission.Export"/>.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflow.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflow.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflow.Timeout">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflow.Steps">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflow.State">
+            <summary>The per-execution shared state written by the steps.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflow.#ctor(Civil3D.Tools.Export.Dtos.LandXmlExportRequest)">
+            <summary>Creates the workflow with its steps and shared state.</summary>
+            <param name="request">The validated LandXML export request.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowHandler">
+            <summary>
+            Runs the LandXML export workflow. The base class executes the ordered steps (which validate,
+            collect, build, export, validate the output and compose the report); this handler only
+            returns the report the steps produced.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowHandler.ProduceResultAsync(Civil3D.Tools.Export.Workflow.LandXmlExportWorkflow,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState">
+            <summary>
+            Mutable working state shared between the steps of one LandXML export execution. A fresh
+            instance is created with every workflow; it is never reused across runs, so the mutable
+            fields are safe. Steps write materialized DTOs here; the report step composes them.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState.Request">
+            <summary>The request driving this execution.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState.AlignmentCount">
+            <summary>Object counts collected once from the enabled domain services.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState.ProfileCount">
+            <summary>Object counts collected once from the enabled domain services.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState.SurfaceCount">
+            <summary>Object counts collected once from the enabled domain services.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState.CorridorCount">
+            <summary>Object counts collected once from the enabled domain services.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState.PipeNetworkCount">
+            <summary>Object counts collected once from the enabled domain services.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState.ExportData">
+            <summary>The exporter input composed by the build-options step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState.Result">
+            <summary>The raw exporter output from the execute step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState.Validation">
+            <summary>The output validation from the validate step (null when not supported).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState.Analysis">
+            <summary>The analyzer output from the analyze/report steps.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState.Report">
+            <summary>The composed report; produced by the report step.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Export.Workflow.ValidateInputStep">
+            <summary>
+            The six stages of the LandXML export workflow. Steps resolve their domain services and the
+            <see cref="T:Civil3D.Tools.Export.Abstractions.ILandXmlExporter"/> from the workflow context (never Autodesk APIs), report
+            progress and honour cancellation between reads. The dispatcher's completion milestone is the
+            seventh spec stage, "Complete".
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.ValidateInputStep.#ctor(Civil3D.Tools.Export.Dtos.LandXmlExportRequest)">
+            <summary>
+            The six stages of the LandXML export workflow. Steps resolve their domain services and the
+            <see cref="T:Civil3D.Tools.Export.Abstractions.ILandXmlExporter"/> from the workflow context (never Autodesk APIs), report
+            progress and honour cancellation between reads. The dispatcher's completion milestone is the
+            seventh spec stage, "Complete".
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.ValidateInputStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.ValidateInputStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Export.Workflow.CollectExportDataStep">
+            <summary>
+            Collects the object counts for every enabled type exactly once through the read-only domain
+            services.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.CollectExportDataStep.#ctor(Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState)">
+            <summary>
+            Collects the object counts for every enabled type exactly once through the read-only domain
+            services.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.CollectExportDataStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.CollectExportDataStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Export.Workflow.BuildExportOptionsStep">
+            <summary>Composes the immutable exporter input from the request and the collected counts.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.BuildExportOptionsStep.#ctor(Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState)">
+            <summary>Composes the immutable exporter input from the request and the collected counts.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.BuildExportOptionsStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.BuildExportOptionsStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Export.Workflow.ExecuteExportStep">
+            <summary>Runs the <see cref="T:Civil3D.Tools.Export.Abstractions.ILandXmlExporter"/> over the prepared snapshot and times it.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.ExecuteExportStep.#ctor(Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState)">
+            <summary>Runs the <see cref="T:Civil3D.Tools.Export.Abstractions.ILandXmlExporter"/> over the prepared snapshot and times it.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.ExecuteExportStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.ExecuteExportStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Export.Workflow.ValidateOutputStep">
+            <summary>
+            Validates the written file (exists, non-empty, well-formed XML) when the export completed;
+            skipped when the exporter reported not-supported.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.ValidateOutputStep.#ctor(Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState)">
+            <summary>
+            Validates the written file (exists, non-empty, well-formed XML) when the export completed;
+            skipped when the exporter reported not-supported.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.ValidateOutputStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.ValidateOutputStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Export.Workflow.GenerateReportStep">
+            <summary>Composes the final report from the analysis output and execution summary.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.GenerateReportStep.#ctor(Civil3D.Tools.Export.Workflow.LandXmlExportWorkflowState,System.Int32)">
+            <summary>Composes the final report from the analysis output and execution summary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Export.Workflow.GenerateReportStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Export.Workflow.GenerateReportStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

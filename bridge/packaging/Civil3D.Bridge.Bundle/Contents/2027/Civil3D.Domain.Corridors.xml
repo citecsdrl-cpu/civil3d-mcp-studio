@@ -1,0 +1,186 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Domain.Corridors</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Domain.Corridors.Data.AutodeskCorridorDataSource">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Corridors.Data.ICorridorDataSource"/>: opens one read-only transaction through
+            <see cref="T:Civil3D.Domain.Data.IAutodeskDocumentContext"/>, enumerates <c>CivilDocument.CorridorCollection</c> and
+            maps every corridor to an immutable <see cref="T:Civil3D.Domain.Corridors.Dtos.CorridorInfo"/>. Reads each corridor exactly
+            once; no geometry analysis and no editing.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Data.AutodeskCorridorDataSource.#ctor(Civil3D.Domain.Data.IAutodeskDocumentContext)">
+            <summary>Creates the data source over the document context.</summary>
+            <param name="context">The read-only transaction provider.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Data.AutodeskCorridorDataSource.ReadAll(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Corridors.Data.ICorridorDataSource">
+            <summary>
+            The Autodesk seam for the corridors discipline. Reads every corridor once inside a single
+            read-only transaction and returns immutable DTOs; never exposes Autodesk objects.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Data.ICorridorDataSource.ReadAll(System.Threading.CancellationToken)">
+            <summary>Reads all corridors in the active drawing exactly once and materializes them.</summary>
+            <param name="cancellationToken">Cooperative cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Corridors.Dtos.CorridorCollection">
+            <summary>
+            Immutable collection of <see cref="T:Civil3D.Domain.Corridors.Dtos.CorridorInfo"/> returned by corridor repositories.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Dtos.CorridorCollection.#ctor(System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Corridors.Dtos.CorridorInfo})">
+            <summary>
+            Immutable collection of <see cref="T:Civil3D.Domain.Corridors.Dtos.CorridorInfo"/> returned by corridor repositories.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Corridors.Dtos.CorridorCollection.Count">
+            <summary>The number of corridors in the collection.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Corridors.Dtos.CorridorCollection.IsEmpty">
+            <summary>True when the collection contains no corridors.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Corridors.Dtos.CorridorInfo">
+            <summary>
+            Immutable read-only snapshot of a Civil 3D corridor. Contains only serializable types;
+            the primary alignment is referenced by id. No geometry or assembly data.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Corridors.Dtos.CorridorInfo.Id">
+            <summary>Stable numeric id derived from the corridor's database handle.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Corridors.Dtos.CorridorInfo.Name">
+            <summary>The corridor name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Corridors.Dtos.CorridorInfo.Description">
+            <summary>The corridor description, or <see langword="null"/> when empty.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Corridors.Dtos.CorridorInfo.StyleId">
+            <summary>Id of the corridor style, or <see langword="null"/> when not styled.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Corridors.Dtos.CorridorInfo.CodeSetStyleId">
+            <summary>Id of the code set style, or <see langword="null"/> when not styled.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Corridors.Dtos.CorridorInfo.AlignmentId">
+            <summary>Id of the primary baseline alignment, or <see langword="null"/> when the corridor has no baselines.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Corridors.Dtos.CorridorInfo.BaselineCount">
+            <summary>Number of baselines in the corridor.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Corridors.Dtos.CorridorInfo.CorridorSurfaceCount">
+            <summary>Number of corridor surfaces built on the corridor.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Corridors.Repositories.CorridorRepository">
+            <summary>
+            Read-only corridor repository. Delegates the Autodesk read to an
+            <see cref="T:Civil3D.Domain.Corridors.Data.ICorridorDataSource"/> (one read-only transaction per call) and applies the
+            standard repository exception handling.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.CorridorRepository.#ctor(Civil3D.Domain.Corridors.Data.ICorridorDataSource)">
+            <summary>Creates the repository over the given data source.</summary>
+            <param name="dataSource">The corridor data source (Autodesk implementation in production, a fake in tests).</param>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.CorridorRepository.GetAll">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.CorridorRepository.GetByName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.CorridorRepository.GetById(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.CorridorRepository.Exists(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.CorridorRepository.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.CorridorRepository.Query(Civil3D.Domain.Query.QueryRequest)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Corridors.Repositories.ICorridorRepository">
+            <summary>
+            Read-only repository for corridors. Methods either return immutable DTOs or throw
+            <see cref="T:Civil3D.Domain.Errors.DomainException"/>. No method edits the drawing.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.ICorridorRepository.GetAll">
+            <summary>Returns all corridors in the active drawing, read once.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.ICorridorRepository.GetByName(System.String)">
+            <summary>Returns the corridor with the given name (case-insensitive) or throws <c>EntityNotFound</c>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.ICorridorRepository.GetById(System.Int64)">
+            <summary>Returns the corridor with the given id or throws <c>EntityNotFound</c>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.ICorridorRepository.Exists(System.String)">
+            <summary>Returns true when a corridor with the given name exists (case-insensitive).</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.ICorridorRepository.Count">
+            <summary>Returns the number of corridors in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Repositories.ICorridorRepository.Query(Civil3D.Domain.Query.QueryRequest)">
+            <summary>Executes a paged, filtered and sorted query against the active drawing.</summary>
+            <param name="request">The query request (filters, sorts, paging, field selection).</param>
+        </member>
+        <member name="T:Civil3D.Domain.Corridors.Services.CorridorService">
+            <summary>
+            Corridor service: thin orchestration over <see cref="T:Civil3D.Domain.Corridors.Repositories.ICorridorRepository"/> with the standard
+            domain error translation (<c>EntityNotFound</c> becomes <see langword="null"/>).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.CorridorService.#ctor(Civil3D.Domain.Corridors.Repositories.ICorridorRepository)">
+            <summary>Creates the service over the repository.</summary>
+            <param name="repository">The corridor repository.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.CorridorService.GetAll">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.CorridorService.GetByName(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.CorridorService.GetById(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.CorridorService.Exists(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.CorridorService.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.CorridorService.Query(Civil3D.Domain.Query.QueryRequest)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Corridors.Services.ICorridorService">
+            <summary>
+            Business-facing read-only corridor queries. A missing entity is a <see langword="null"/>
+            return value; other domain errors propagate for the caller to map further.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.ICorridorService.GetAll">
+            <summary>Returns all corridors in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.ICorridorService.GetByName(System.String)">
+            <summary>Returns the corridor with the given name (case-insensitive), or <see langword="null"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.ICorridorService.GetById(System.Int64)">
+            <summary>Returns the corridor with the given id, or <see langword="null"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.ICorridorService.Exists(System.String)">
+            <summary>Returns true when a corridor with the given name exists (case-insensitive).</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.ICorridorService.Count">
+            <summary>Returns the number of corridors in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Corridors.Services.ICorridorService.Query(Civil3D.Domain.Query.QueryRequest)">
+            <summary>Executes a paged, filtered and sorted query against the active drawing.</summary>
+            <param name="request">The query request (filters, sorts, paging, field selection).</param>
+        </member>
+    </members>
+</doc>

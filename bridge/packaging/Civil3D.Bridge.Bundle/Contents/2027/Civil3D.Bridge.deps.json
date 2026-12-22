@@ -1,0 +1,1041 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Civil3D.Bridge/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Alignments": "1.0.0",
+          "Civil3D.Domain.Cogo": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Corridors": "1.0.0",
+          "Civil3D.Domain.Pipes": "1.0.0",
+          "Civil3D.Domain.Profiles": "1.0.0",
+          "Civil3D.Domain.Styles": "1.0.0",
+          "Civil3D.Domain.Surfaces": "1.0.0",
+          "Civil3D.Domain.Workflows": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0",
+          "Civil3D.Tools.Citec": "1.0.0",
+          "Civil3D.Tools.Commands": "1.0.0",
+          "Civil3D.Tools.Corridor": "1.0.0",
+          "Civil3D.Tools.CutFill": "1.0.0",
+          "Civil3D.Tools.Drawing": "1.0.0",
+          "Civil3D.Tools.Editing": "1.0.0",
+          "Civil3D.Tools.Export": "1.0.0",
+          "Civil3D.Tools.Health": "1.0.0",
+          "Civil3D.Tools.Project": "1.0.0",
+          "Civil3D.Tools.Quantity": "1.0.0",
+          "Civil3D.Tools.Query": "1.0.0",
+          "Civil3D.Tools.Surface": "1.0.0",
+          "Civil3D.Tools.Validation": "1.0.0",
+          "Civil3D.Tools.Workflows": "1.0.0",
+          "Microsoft.Extensions.Configuration": "8.0.0",
+          "Microsoft.Extensions.Configuration.Binder": "8.0.2",
+          "Microsoft.Extensions.Configuration.Json": "8.0.1",
+          "Microsoft.Extensions.DependencyInjection": "8.0.1",
+          "Microsoft.Extensions.Logging": "8.0.1",
+          "Microsoft.Extensions.Options.ConfigurationExtensions": "8.0.0",
+          "Serilog": "4.2.0",
+          "Serilog.Extensions.Logging": "8.0.0",
+          "Serilog.Sinks.File": "6.0.0"
+        },
+        "runtime": {
+          "Civil3D.Bridge.dll": {}
+        }
+      },
+      "Microsoft.Extensions.Configuration/8.0.0": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "8.0.0",
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.23.53103"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration.Abstractions/8.0.0": {
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.Abstractions.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.23.53103"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration.Binder/8.0.2": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "8.0.0"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.Binder.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.724.31311"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration.FileExtensions/8.0.1": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "8.0.0",
+          "Microsoft.Extensions.Configuration.Abstractions": "8.0.0",
+          "Microsoft.Extensions.FileProviders.Abstractions": "8.0.0",
+          "Microsoft.Extensions.FileProviders.Physical": "8.0.0",
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.FileExtensions.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.724.31311"
+          }
+        }
+      },
+      "Microsoft.Extensions.Configuration.Json/8.0.1": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration": "8.0.0",
+          "Microsoft.Extensions.Configuration.Abstractions": "8.0.0",
+          "Microsoft.Extensions.Configuration.FileExtensions": "8.0.1",
+          "Microsoft.Extensions.FileProviders.Abstractions": "8.0.0"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Configuration.Json.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.1024.46610"
+          }
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection/8.0.1": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.2"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.DependencyInjection.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.1024.46610"
+          }
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions/8.0.2": {
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.DependencyInjection.Abstractions.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.1024.46610"
+          }
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Abstractions/8.0.0": {
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.FileProviders.Abstractions.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.23.53103"
+          }
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Physical/8.0.0": {
+        "dependencies": {
+          "Microsoft.Extensions.FileProviders.Abstractions": "8.0.0",
+          "Microsoft.Extensions.FileSystemGlobbing": "8.0.0",
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.FileProviders.Physical.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.23.53103"
+          }
+        }
+      },
+      "Microsoft.Extensions.FileSystemGlobbing/8.0.0": {
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.FileSystemGlobbing.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.23.53103"
+          }
+        }
+      },
+      "Microsoft.Extensions.Logging/8.0.1": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection": "8.0.1",
+          "Microsoft.Extensions.Logging.Abstractions": "8.0.2",
+          "Microsoft.Extensions.Options": "8.0.2"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Logging.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.1024.46610"
+          }
+        }
+      },
+      "Microsoft.Extensions.Logging.Abstractions/8.0.2": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.2"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Logging.Abstractions.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.1024.46610"
+          }
+        }
+      },
+      "Microsoft.Extensions.Options/8.0.2": {
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.2",
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Options.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.224.6711"
+          }
+        }
+      },
+      "Microsoft.Extensions.Options.ConfigurationExtensions/8.0.0": {
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "8.0.0",
+          "Microsoft.Extensions.Configuration.Binder": "8.0.2",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.2",
+          "Microsoft.Extensions.Options": "8.0.2",
+          "Microsoft.Extensions.Primitives": "8.0.0"
+        },
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Options.ConfigurationExtensions.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.23.53103"
+          }
+        }
+      },
+      "Microsoft.Extensions.Primitives/8.0.0": {
+        "runtime": {
+          "lib/net8.0/Microsoft.Extensions.Primitives.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.23.53103"
+          }
+        }
+      },
+      "Namotion.Reflection/3.2.0": {
+        "runtime": {
+          "lib/net8.0/Namotion.Reflection.dll": {
+            "assemblyVersion": "3.2.0.0",
+            "fileVersion": "3.2.0.0"
+          }
+        }
+      },
+      "Newtonsoft.Json/13.0.3": {
+        "runtime": {
+          "lib/net6.0/Newtonsoft.Json.dll": {
+            "assemblyVersion": "13.0.0.0",
+            "fileVersion": "13.0.3.27908"
+          }
+        }
+      },
+      "NJsonSchema/11.1.0": {
+        "dependencies": {
+          "NJsonSchema.Annotations": "11.1.0",
+          "Namotion.Reflection": "3.2.0",
+          "Newtonsoft.Json": "13.0.3"
+        },
+        "runtime": {
+          "lib/net6.0/NJsonSchema.dll": {
+            "assemblyVersion": "11.1.0.0",
+            "fileVersion": "11.1.0.0"
+          }
+        }
+      },
+      "NJsonSchema.Annotations/11.1.0": {
+        "runtime": {
+          "lib/netstandard2.0/NJsonSchema.Annotations.dll": {
+            "assemblyVersion": "11.1.0.0",
+            "fileVersion": "11.1.0.0"
+          }
+        }
+      },
+      "Serilog/4.2.0": {
+        "runtime": {
+          "lib/net9.0/Serilog.dll": {
+            "assemblyVersion": "4.2.0.0",
+            "fileVersion": "4.2.0.0"
+          }
+        }
+      },
+      "Serilog.Extensions.Logging/8.0.0": {
+        "dependencies": {
+          "Microsoft.Extensions.Logging": "8.0.1",
+          "Serilog": "4.2.0"
+        },
+        "runtime": {
+          "lib/net8.0/Serilog.Extensions.Logging.dll": {
+            "assemblyVersion": "7.0.0.0",
+            "fileVersion": "8.0.0.0"
+          }
+        }
+      },
+      "Serilog.Sinks.File/6.0.0": {
+        "dependencies": {
+          "Serilog": "4.2.0"
+        },
+        "runtime": {
+          "lib/net8.0/Serilog.Sinks.File.dll": {
+            "assemblyVersion": "6.0.0.0",
+            "fileVersion": "6.0.0.0"
+          }
+        }
+      },
+      "Autodesk.Mcp.Sdk/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.2",
+          "Microsoft.Extensions.Logging.Abstractions": "8.0.2",
+          "Microsoft.Extensions.Options": "8.0.2",
+          "NJsonSchema": "11.1.0"
+        },
+        "runtime": {
+          "Autodesk.Mcp.Sdk.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Autodesk.Mcp.Shared/1.0.0": {
+        "runtime": {
+          "Autodesk.Mcp.Shared.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Domain/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain.Query": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Domain.Alignments/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Query": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Domain.Alignments.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        },
+        "resources": {
+          "en-US/DesktopConnectorInterop.resources.dll": {
+            "locale": "en-US"
+          },
+          "es-ES/DesktopConnectorInterop.resources.dll": {
+            "locale": "es-ES"
+          },
+          "en-US/AeccHydroCalcsCS.resources.dll": {
+            "locale": "en-US"
+          }
+        }
+      },
+      "Civil3D.Domain.Cogo/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Query": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Domain.Cogo.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Domain.Commands/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain": "1.0.0",
+          "Microsoft.Extensions.Logging.Abstractions": "8.0.2"
+        },
+        "runtime": {
+          "Civil3D.Domain.Commands.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Domain.Corridors/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Query": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Domain.Corridors.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Domain.Pipes/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Query": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Domain.Pipes.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Domain.Profiles/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Query": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Domain.Profiles.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Domain.Query/1.0.0": {
+        "runtime": {
+          "Civil3D.Domain.Query.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Domain.Styles/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Query": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Domain.Styles.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Domain.Surfaces/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Query": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Domain.Surfaces.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Domain.Workflows/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "8.0.2",
+          "Microsoft.Extensions.Logging.Abstractions": "8.0.2"
+        },
+        "runtime": {
+          "Civil3D.Domain.Workflows.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Abstractions/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Microsoft.Extensions.Logging.Abstractions": "8.0.2"
+        },
+        "runtime": {
+          "Civil3D.Tools.Abstractions.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Citec/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Citec.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Commands/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Commands.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Corridor/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Corridors": "1.0.0",
+          "Civil3D.Domain.Workflows": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0",
+          "Civil3D.Tools.Workflows": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Corridor.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.CutFill/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Surfaces": "1.0.0",
+          "Civil3D.Domain.Workflows": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0",
+          "Civil3D.Tools.Workflows": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.CutFill.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Drawing/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Drawing.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Editing/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain.Alignments": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Pipes": "1.0.0",
+          "Civil3D.Domain.Surfaces": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0",
+          "Civil3D.Tools.Commands": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Editing.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Export/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Alignments": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Corridors": "1.0.0",
+          "Civil3D.Domain.Pipes": "1.0.0",
+          "Civil3D.Domain.Profiles": "1.0.0",
+          "Civil3D.Domain.Surfaces": "1.0.0",
+          "Civil3D.Domain.Workflows": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0",
+          "Civil3D.Tools.Workflows": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Export.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Health/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Alignments": "1.0.0",
+          "Civil3D.Domain.Cogo": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Corridors": "1.0.0",
+          "Civil3D.Domain.Pipes": "1.0.0",
+          "Civil3D.Domain.Profiles": "1.0.0",
+          "Civil3D.Domain.Styles": "1.0.0",
+          "Civil3D.Domain.Surfaces": "1.0.0",
+          "Civil3D.Domain.Workflows": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0",
+          "Civil3D.Tools.Workflows": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Health.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Project/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Alignments": "1.0.0",
+          "Civil3D.Domain.Cogo": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Corridors": "1.0.0",
+          "Civil3D.Domain.Pipes": "1.0.0",
+          "Civil3D.Domain.Profiles": "1.0.0",
+          "Civil3D.Domain.Styles": "1.0.0",
+          "Civil3D.Domain.Surfaces": "1.0.0",
+          "Civil3D.Domain.Workflows": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0",
+          "Civil3D.Tools.Workflows": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Project.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Quantity/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Alignments": "1.0.0",
+          "Civil3D.Domain.Cogo": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Corridors": "1.0.0",
+          "Civil3D.Domain.Pipes": "1.0.0",
+          "Civil3D.Domain.Profiles": "1.0.0",
+          "Civil3D.Domain.Styles": "1.0.0",
+          "Civil3D.Domain.Surfaces": "1.0.0",
+          "Civil3D.Domain.Workflows": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0",
+          "Civil3D.Tools.Workflows": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Quantity.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Query/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain.Alignments": "1.0.0",
+          "Civil3D.Domain.Cogo": "1.0.0",
+          "Civil3D.Domain.Corridors": "1.0.0",
+          "Civil3D.Domain.Pipes": "1.0.0",
+          "Civil3D.Domain.Profiles": "1.0.0",
+          "Civil3D.Domain.Query": "1.0.0",
+          "Civil3D.Domain.Styles": "1.0.0",
+          "Civil3D.Domain.Surfaces": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Query.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Surface/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Surfaces": "1.0.0",
+          "Civil3D.Domain.Workflows": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0",
+          "Civil3D.Tools.Workflows": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Surface.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Validation/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Alignments": "1.0.0",
+          "Civil3D.Domain.Cogo": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Corridors": "1.0.0",
+          "Civil3D.Domain.Pipes": "1.0.0",
+          "Civil3D.Domain.Profiles": "1.0.0",
+          "Civil3D.Domain.Styles": "1.0.0",
+          "Civil3D.Domain.Surfaces": "1.0.0",
+          "Civil3D.Domain.Workflows": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0",
+          "Civil3D.Tools.Workflows": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Validation.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Tools.Workflows/1.0.0": {
+        "dependencies": {
+          "Autodesk.Mcp.Sdk": "1.0.0",
+          "Autodesk.Mcp.Shared": "1.0.0",
+          "Civil3D.Domain.Commands": "1.0.0",
+          "Civil3D.Domain.Workflows": "1.0.0",
+          "Civil3D.Tools.Abstractions": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Tools.Workflows.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Civil3D.Bridge/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Microsoft.Extensions.Configuration/8.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-0J/9YNXTMWSZP2p2+nvl8p71zpSwokZXZuJW+VjdErkegAnFdO1XlqtA62SJtgVYHdKu3uPxJHcMR/r35HwFBA==",
+      "path": "microsoft.extensions.configuration/8.0.0",
+      "hashPath": "microsoft.extensions.configuration.8.0.0.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration.Abstractions/8.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-3lE/iLSutpgX1CC0NOW70FJoGARRHbyKmG7dc0klnUZ9Dd9hS6N/POPWhKhMLCEuNN5nXEY5agmlFtH562vqhQ==",
+      "path": "microsoft.extensions.configuration.abstractions/8.0.0",
+      "hashPath": "microsoft.extensions.configuration.abstractions.8.0.0.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration.Binder/8.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-7IQhGK+wjyGrNsPBjJcZwWAr+Wf6D4+TwOptUt77bWtgNkiV8tDEbhFS+dDamtQFZ2X7kWG9m71iZQRj2x3zgQ==",
+      "path": "microsoft.extensions.configuration.binder/8.0.2",
+      "hashPath": "microsoft.extensions.configuration.binder.8.0.2.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration.FileExtensions/8.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-EJzSNO9oaAXnTdtdNO6npPRsIIeZCBSNmdQ091VDO7fBiOtJAAeEq6dtrVXIi3ZyjC5XRSAtVvF8SzcneRHqKQ==",
+      "path": "microsoft.extensions.configuration.fileextensions/8.0.1",
+      "hashPath": "microsoft.extensions.configuration.fileextensions.8.0.1.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Configuration.Json/8.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-L89DLNuimOghjV3tLx0ArFDwVEJD6+uGB3BMCMX01kaLzXkaXHb2021xOMl2QOxUxbdePKUZsUY7n2UUkycjRg==",
+      "path": "microsoft.extensions.configuration.json/8.0.1",
+      "hashPath": "microsoft.extensions.configuration.json.8.0.1.nupkg.sha512"
+    },
+    "Microsoft.Extensions.DependencyInjection/8.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-BmANAnR5Xd4Oqw7yQ75xOAYODybZQRzdeNucg7kS5wWKd2PNnMdYtJ2Vciy0QLylRmv42DGl5+AFL9izA6F1Rw==",
+      "path": "microsoft.extensions.dependencyinjection/8.0.1",
+      "hashPath": "microsoft.extensions.dependencyinjection.8.0.1.nupkg.sha512"
+    },
+    "Microsoft.Extensions.DependencyInjection.Abstractions/8.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-3iE7UF7MQkCv1cxzCahz+Y/guQbTqieyxyaWKhrRO91itI9cOKO76OHeQDahqG4MmW5umr3CcCvGmK92lWNlbg==",
+      "path": "microsoft.extensions.dependencyinjection.abstractions/8.0.2",
+      "hashPath": "microsoft.extensions.dependencyinjection.abstractions.8.0.2.nupkg.sha512"
+    },
+    "Microsoft.Extensions.FileProviders.Abstractions/8.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-ZbaMlhJlpisjuWbvXr4LdAst/1XxH3vZ6A0BsgTphZ2L4PGuxRLz7Jr/S7mkAAnOn78Vu0fKhEgNF5JO3zfjqQ==",
+      "path": "microsoft.extensions.fileproviders.abstractions/8.0.0",
+      "hashPath": "microsoft.extensions.fileproviders.abstractions.8.0.0.nupkg.sha512"
+    },
+    "Microsoft.Extensions.FileProviders.Physical/8.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-UboiXxpPUpwulHvIAVE36Knq0VSHaAmfrFkegLyBZeaADuKezJ/AIXYAW8F5GBlGk/VaibN2k/Zn1ca8YAfVdA==",
+      "path": "microsoft.extensions.fileproviders.physical/8.0.0",
+      "hashPath": "microsoft.extensions.fileproviders.physical.8.0.0.nupkg.sha512"
+    },
+    "Microsoft.Extensions.FileSystemGlobbing/8.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-OK+670i7esqlQrPjdIKRbsyMCe9g5kSLpRRQGSr4Q58AOYEe/hCnfLZprh7viNisSUUQZmMrbbuDaIrP+V1ebQ==",
+      "path": "microsoft.extensions.filesystemglobbing/8.0.0",
+      "hashPath": "microsoft.extensions.filesystemglobbing.8.0.0.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Logging/8.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-4x+pzsQEbqxhNf1QYRr5TDkLP9UsLT3A6MdRKDDEgrW7h1ljiEPgTNhKYUhNCCAaVpQECVQ+onA91PTPnIp6Lw==",
+      "path": "microsoft.extensions.logging/8.0.1",
+      "hashPath": "microsoft.extensions.logging.8.0.1.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Logging.Abstractions/8.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-nroMDjS7hNBPtkZqVBbSiQaQjWRDxITI8Y7XnDs97rqG3EbzVTNLZQf7bIeUJcaHOV8bca47s1Uxq94+2oGdxA==",
+      "path": "microsoft.extensions.logging.abstractions/8.0.2",
+      "hashPath": "microsoft.extensions.logging.abstractions.8.0.2.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Options/8.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-dWGKvhFybsaZpGmzkGCbNNwBD1rVlWzrZKANLW/CcbFJpCEceMCGzT7zZwHOGBCbwM0SzBuceMj5HN1LKV1QqA==",
+      "path": "microsoft.extensions.options/8.0.2",
+      "hashPath": "microsoft.extensions.options.8.0.2.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Options.ConfigurationExtensions/8.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-0f4DMRqEd50zQh+UyJc+/HiBsZ3vhAQALgdkcQEalSH1L2isdC7Yj54M3cyo5e+BeO5fcBQ7Dxly8XiBBcvRgw==",
+      "path": "microsoft.extensions.options.configurationextensions/8.0.0",
+      "hashPath": "microsoft.extensions.options.configurationextensions.8.0.0.nupkg.sha512"
+    },
+    "Microsoft.Extensions.Primitives/8.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-bXJEZrW9ny8vjMF1JV253WeLhpEVzFo1lyaZu1vQ4ZxWUlVvknZ/+ftFgVheLubb4eZPSwwxBeqS1JkCOjxd8g==",
+      "path": "microsoft.extensions.primitives/8.0.0",
+      "hashPath": "microsoft.extensions.primitives.8.0.0.nupkg.sha512"
+    },
+    "Namotion.Reflection/3.2.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-YfGjDPzMEs3vRMI4CMkJwOg75SV5JEDV72kMccD2GCo++TfgOYb5ZTpABYq3dUQqFtnAPpqMKM+deLlrUwnN1g==",
+      "path": "namotion.reflection/3.2.0",
+      "hashPath": "namotion.reflection.3.2.0.nupkg.sha512"
+    },
+    "Newtonsoft.Json/13.0.3": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ==",
+      "path": "newtonsoft.json/13.0.3",
+      "hashPath": "newtonsoft.json.13.0.3.nupkg.sha512"
+    },
+    "NJsonSchema/11.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-H7QO+bM/2uzF81mVyy4U8ha4MXS9eOX06rTvBgJKquzIuLUGuiOTc4nknkCFKW7mr+xnWgzY7Spevz5ZEK8fGg==",
+      "path": "njsonschema/11.1.0",
+      "hashPath": "njsonschema.11.1.0.nupkg.sha512"
+    },
+    "NJsonSchema.Annotations/11.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-2gU72pKhMLrQt7TjHv+nrb8CxxgUaBk2SD/CaB5f00SxuWdOT4YVQaGy+jTVx+8IgQit+9WWMvBWU9f6U2HNiQ==",
+      "path": "njsonschema.annotations/11.1.0",
+      "hashPath": "njsonschema.annotations.11.1.0.nupkg.sha512"
+    },
+    "Serilog/4.2.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-gmoWVOvKgbME8TYR+gwMf7osROiWAURterc6Rt2dQyX7wtjZYpqFiA/pY6ztjGQKKV62GGCyOcmtP1UKMHgSmA==",
+      "path": "serilog/4.2.0",
+      "hashPath": "serilog.4.2.0.nupkg.sha512"
+    },
+    "Serilog.Extensions.Logging/8.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-YEAMWu1UnWgf1c1KP85l1SgXGfiVo0Rz6x08pCiPOIBt2Qe18tcZLvdBUuV5o1QHvrs8FAry9wTIhgBRtjIlEg==",
+      "path": "serilog.extensions.logging/8.0.0",
+      "hashPath": "serilog.extensions.logging.8.0.0.nupkg.sha512"
+    },
+    "Serilog.Sinks.File/6.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-lxjg89Y8gJMmFxVkbZ+qDgjl+T4yC5F7WSLTvA+5q0R04tfKVLRL/EHpYoJ/MEQd2EeCKDuylBIVnAYMotmh2A==",
+      "path": "serilog.sinks.file/6.0.0",
+      "hashPath": "serilog.sinks.file.6.0.0.nupkg.sha512"
+    },
+    "Autodesk.Mcp.Sdk/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Autodesk.Mcp.Shared/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain.Alignments/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain.Cogo/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain.Commands/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain.Corridors/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain.Pipes/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain.Profiles/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain.Query/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain.Styles/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain.Surfaces/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain.Workflows/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Abstractions/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Citec/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Commands/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Corridor/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.CutFill/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Drawing/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Editing/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Export/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Health/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Project/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Quantity/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Query/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Surface/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Validation/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Tools.Workflows/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

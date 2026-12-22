@@ -1,0 +1,759 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Validation</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Validation.Dtos.DesignValidationReport">
+            <summary>
+            The <c>design_validation_report</c> result: a consolidated read-only validation summary of the
+            active drawing, combining drawing identity, the lightweight drawing statistics, per-category
+            severity roll-ups, the findings produced by the registered validation rules, top-level
+            recommendations and execution accounting. Entirely immutable and Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.DesignValidationReport.DrawingName">
+            <summary>The file name of the inspected drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.DesignValidationReport.DrawingPath">
+            <summary>The full path of the inspected drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.DesignValidationReport.DrawingVersion">
+            <summary>The DWG file format version, for example <c>AC1032</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.DesignValidationReport.Civil3DVersion">
+            <summary>The host Civil 3D version, for example <c>25.0</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.DesignValidationReport.Statistics">
+            <summary>The lightweight drawing statistics (layer, block, xref, entity and table counts).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.DesignValidationReport.Summary">
+            <summary>The severity and rule roll-up of the findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.DesignValidationReport.Categories">
+            <summary>Per-category severity roll-ups.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.DesignValidationReport.Issues">
+            <summary>The findings, ordered by severity then code.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.DesignValidationReport.Recommendations">
+            <summary>Top-level recommendations summarising the state of the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.DesignValidationReport.Execution">
+            <summary>Timing and step accounting for the workflow run.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Dtos.ValidationCategory">
+            <summary>
+            Aggregated severity counts for one finding category (for example <c>Alignments</c> or
+            <c>Pipe Networks</c>). Produced by the engine so callers can drill into the report by category.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationCategory.Name">
+            <summary>The category name, matching <see cref="P:Civil3D.Tools.Validation.Dtos.ValidationIssue.Category"/>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationCategory.TotalIssues">
+            <summary>The number of findings in this category.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationCategory.InformationCount">
+            <summary>The number of information findings in this category.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationCategory.WarningCount">
+            <summary>The number of warning findings in this category.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationCategory.ErrorCount">
+            <summary>The number of error findings in this category.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationCategory.CriticalCount">
+            <summary>The number of critical findings in this category.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Dtos.ValidationExecutionSummary">
+            <summary>
+            Timing and step accounting for the workflow run that produced the report.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationExecutionSummary.WorkflowName">
+            <summary>The workflow name, <c>design.validation.report</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationExecutionSummary.StartedAtUtc">
+            <summary>UTC timestamp when the workflow started.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationExecutionSummary.FinishedAtUtc">
+            <summary>UTC timestamp when the report was generated.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationExecutionSummary.Elapsed">
+            <summary>Total execution duration.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationExecutionSummary.TotalSteps">
+            <summary>The total number of workflow steps.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationExecutionSummary.CompletedSteps">
+            <summary>The number of steps that completed.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Dtos.ValidationIssue">
+            <summary>
+            A single validation finding. Each issue carries a stable machine-readable <see cref="P:Civil3D.Tools.Validation.Dtos.ValidationIssue.Code"/>,
+            the originating rule, a severity, a category and the guidance fields (title, description,
+            suggested action, related object). Immutable and serializable; no Autodesk types.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationIssue.Code">
+            <summary>Stable machine-readable finding code, for example <c>UNRESOLVED_ALIGNMENT_REFERENCE</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationIssue.Rule">
+            <summary>The rule name that produced this finding (matches <see cref="P:Civil3D.Tools.Validation.Framework.IValidationRule.Name"/>).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationIssue.Severity">
+            <summary>The severity of the finding.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationIssue.Category">
+            <summary>The category this finding belongs to (for example <c>Profiles</c>).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationIssue.Title">
+            <summary>A concise title of the finding.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationIssue.Description">
+            <summary>Human-readable description of the finding.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationIssue.SuggestedAction">
+            <summary>What the user should do about it.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationIssue.RelatedObject">
+            <summary>The related object name, when the finding targets a specific object.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Dtos.ValidationRecommendation">
+            <summary>
+            A recommended action surfaced by the validation report. Top-level recommendations summarise
+            the state of the drawing; individual findings carry their own guidance. Contains only
+            serializable types; no Autodesk references.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationRecommendation.Title">
+            <summary>A concise title of the recommendation.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationRecommendation.Description">
+            <summary>Human-readable description of the recommendation.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationRecommendation.Severity">
+            <summary>The severity of the finding(s) driving this recommendation.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationRecommendation.SuggestedAction">
+            <summary>The concrete action to take.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationRecommendation.RelatedObject">
+            <summary>The related object name, when the recommendation targets a specific object.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Dtos.ValidationSeverity">
+            <summary>
+            Severity of a validation finding, ordered from benign observation to blocking problem. The
+            report rolls counts up by severity so callers can prioritise work.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.Validation.Dtos.ValidationSeverity.Information">
+            <summary>Informational observation; no action required.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Validation.Dtos.ValidationSeverity.Warning">
+            <summary>Potential data-quality issue worth reviewing.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Validation.Dtos.ValidationSeverity.Error">
+            <summary>Definite problem that should be fixed.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Validation.Dtos.ValidationSeverity.Critical">
+            <summary>Problem likely to affect downstream production use.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Dtos.ValidationSummary">
+            <summary>
+            Severity roll-up of the findings plus rule-accounting and the total number of domain objects
+            inspected, so callers can gauge both the volume of problems and the size of the drawing's
+            object population.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationSummary.TotalIssues">
+            <summary>The total number of findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationSummary.InformationCount">
+            <summary>The number of information findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationSummary.WarningCount">
+            <summary>The number of warning findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationSummary.ErrorCount">
+            <summary>The number of error findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationSummary.CriticalCount">
+            <summary>The number of critical findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationSummary.RulesRegistered">
+            <summary>The number of rules registered with the engine.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationSummary.RulesExecuted">
+            <summary>The number of rules that executed successfully.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationSummary.RuleFailures">
+            <summary>The number of rules that failed (their findings were skipped).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Dtos.ValidationSummary.ObjectCount">
+            <summary>The total number of domain objects inspected across all collections.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Framework.IValidationContext">
+            <summary>
+            Per-execution context handed to validation rules and the engine: correlation/session identity
+            (for structured logging), a logger and the effective cancellation token. Contains no Autodesk
+            types and is never shared across executions.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationContext.CorrelationId">
+            <summary>The correlation id of the originating MCP request.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationContext.SessionId">
+            <summary>The session id of the originating MCP session.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationContext.Logger">
+            <summary>Logger for rule-level diagnostics.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationContext.CancellationToken">
+            <summary>The effective cancellation token; rules and the engine should honour it between items.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Framework.IValidationEngine">
+            <summary>
+            Executes the registered <see cref="T:Civil3D.Tools.Validation.Framework.IValidationRule"/>s over a materialized snapshot and
+            aggregates the findings into a consolidated <see cref="T:Civil3D.Tools.Validation.Framework.IValidationResult"/>. Rules are
+            discovered through the container (constructor injection of <c>IEnumerable&lt;IValidationRule&gt;</c>)
+            and may be composed or extended without changing the engine.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationEngine.Rules">
+            <summary>The rules registered with the engine, in registration order.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Framework.IValidationEngine.ExecuteRules(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)">
+            <summary>Executes every rule, times each one, isolates per-rule failures and returns the
+            raw findings with rule-accounting. Cancellation is honoured between rules.</summary>
+            <param name="data">The materialized snapshot of the drawing and its domain objects.</param>
+            <param name="context">Correlation/session identity, logger and cancellation.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Framework.IValidationEngine.Aggregate(Civil3D.Tools.Validation.Framework.RuleExecutionResult,System.Int32)">
+            <summary>Aggregates executed findings into categories, a severity/rule summary and
+            top-level recommendations.</summary>
+            <param name="execution">The outcome of <see cref="M:Civil3D.Tools.Validation.Framework.IValidationEngine.ExecuteRules(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)"/>.</param>
+            <param name="objectCount">The total number of domain objects inspected.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Framework.IValidationIssue">
+            <summary>
+            A single validation finding produced by an <see cref="T:Civil3D.Tools.Validation.Framework.IValidationRule"/>. Implemented by the
+            serializable <c>ValidationIssue</c> DTO; the interface keeps rules, the engine and consumers
+            decoupled from the concrete record.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationIssue.Code">
+            <summary>Stable machine-readable finding code, for example <c>UNRESOLVED_ALIGNMENT_REFERENCE</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationIssue.Rule">
+            <summary>The rule name that produced this finding.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationIssue.Severity">
+            <summary>The severity of the finding.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationIssue.Category">
+            <summary>The category this finding belongs to.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationIssue.Title">
+            <summary>A concise title of the finding.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationIssue.Description">
+            <summary>Human-readable description of the finding.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationIssue.SuggestedAction">
+            <summary>What the user should do about it.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationIssue.RelatedObject">
+            <summary>The related object name, when the finding targets a specific object.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Framework.IValidationResult">
+            <summary>
+            The consolidated outcome of a validation run: the findings, per-category roll-ups, the
+            severity/rule summary and the top-level recommendations. Immutable; produced by the
+            <see cref="T:Civil3D.Tools.Validation.Framework.IValidationEngine"/>.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationResult.Issues">
+            <summary>The findings, ordered by severity then code.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationResult.Categories">
+            <summary>Per-category severity roll-ups.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationResult.Summary">
+            <summary>The severity and rule roll-up of the findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationResult.Recommendations">
+            <summary>Top-level recommendations summarising the state of the drawing.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Framework.IValidationRule">
+            <summary>
+            A single, independently registered design validation rule. Rules are pure consumers of the
+            materialized <see cref="T:Civil3D.Tools.Validation.Framework.ValidationData"/> snapshot — they never touch Autodesk APIs — and are
+            composed by the <see cref="T:Civil3D.Tools.Validation.Framework.IValidationEngine"/> into a consolidated report. Implementations
+            must be stateless and safely executable in any order.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationRule.Name">
+            <summary>Stable machine-readable rule name, for example <c>duplicate-names</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.IValidationRule.Category">
+            <summary>The category findings produced by this rule belong to (for example <c>Alignments</c>).</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Framework.IValidationRule.Evaluate(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)">
+            <summary>Evaluates the rule against the materialized drawing and domain data.</summary>
+            <param name="data">The materialized snapshot of the active drawing and its domain objects.</param>
+            <param name="context">Correlation/session identity, logger and cancellation.</param>
+            <returns>The findings produced by this rule; an empty list when the rule passes.</returns>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Framework.RuleExecutionResult">
+            <summary>
+            The outcome of running the registered rules: the raw findings plus rule-accounting. Produced
+            by <see cref="M:Civil3D.Tools.Validation.Framework.IValidationEngine.ExecuteRules(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)"/> and consumed by
+            <see cref="M:Civil3D.Tools.Validation.Framework.IValidationEngine.Aggregate(Civil3D.Tools.Validation.Framework.RuleExecutionResult,System.Int32)"/>.
+            </summary>
+            <param name="Issues">The raw findings in execution order (not yet sorted).</param>
+            <param name="RulesRegistered">The number of rules registered with the engine.</param>
+            <param name="RulesExecuted">The number of rules that executed successfully.</param>
+            <param name="RuleFailures">The number of rules that failed and were skipped.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Framework.RuleExecutionResult.#ctor(System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Validation.Dtos.ValidationIssue},System.Int32,System.Int32,System.Int32)">
+            <summary>
+            The outcome of running the registered rules: the raw findings plus rule-accounting. Produced
+            by <see cref="M:Civil3D.Tools.Validation.Framework.IValidationEngine.ExecuteRules(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)"/> and consumed by
+            <see cref="M:Civil3D.Tools.Validation.Framework.IValidationEngine.Aggregate(Civil3D.Tools.Validation.Framework.RuleExecutionResult,System.Int32)"/>.
+            </summary>
+            <param name="Issues">The raw findings in execution order (not yet sorted).</param>
+            <param name="RulesRegistered">The number of rules registered with the engine.</param>
+            <param name="RulesExecuted">The number of rules that executed successfully.</param>
+            <param name="RuleFailures">The number of rules that failed and were skipped.</param>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.RuleExecutionResult.Issues">
+            <summary>The raw findings in execution order (not yet sorted).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.RuleExecutionResult.RulesRegistered">
+            <summary>The number of rules registered with the engine.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.RuleExecutionResult.RulesExecuted">
+            <summary>The number of rules that executed successfully.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.RuleExecutionResult.RuleFailures">
+            <summary>The number of rules that failed and were skipped.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Framework.ValidationContext">
+            <summary>
+            Default immutable <see cref="T:Civil3D.Tools.Validation.Framework.IValidationContext"/> for one validation run.
+            </summary>
+            <param name="CorrelationId">The correlation id of the originating MCP request.</param>
+            <param name="SessionId">The session id of the originating MCP session.</param>
+            <param name="CancellationToken">The effective cancellation token.</param>
+            <param name="Logger">Logger for rule-level diagnostics; a null logger when omitted.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Framework.ValidationContext.#ctor(System.String,System.String,System.Threading.CancellationToken,Microsoft.Extensions.Logging.ILogger)">
+            <summary>
+            Default immutable <see cref="T:Civil3D.Tools.Validation.Framework.IValidationContext"/> for one validation run.
+            </summary>
+            <param name="CorrelationId">The correlation id of the originating MCP request.</param>
+            <param name="SessionId">The session id of the originating MCP session.</param>
+            <param name="CancellationToken">The effective cancellation token.</param>
+            <param name="Logger">Logger for rule-level diagnostics; a null logger when omitted.</param>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationContext.CorrelationId">
+            <summary>The correlation id of the originating MCP request.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationContext.SessionId">
+            <summary>The session id of the originating MCP session.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationContext.CancellationToken">
+            <summary>The effective cancellation token.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationContext.Logger">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Framework.ValidationData">
+            <summary>
+            Immutable snapshot of everything the validation rules inspect: the active drawing, the
+            lightweight drawing statistics and the materialized domain collections. Produced by the
+            workflow's collection step and consumed by every <see cref="T:Civil3D.Tools.Validation.Framework.IValidationRule"/>. Contains no
+            Autodesk types.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationData.Drawing">
+            <summary>The active drawing snapshot.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationData.Statistics">
+            <summary>The lightweight drawing statistics; null when unavailable.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationData.Alignments">
+            <summary>All alignments in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationData.Surfaces">
+            <summary>All surfaces in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationData.Profiles">
+            <summary>All profiles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationData.Corridors">
+            <summary>All corridors in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationData.PipeNetworks">
+            <summary>All pipe networks in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationData.CogoPoints">
+            <summary>All COGO points in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationData.Styles">
+            <summary>All styles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationData.ObjectCount">
+            <summary>The total number of domain objects inspected.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Framework.ValidationEngine">
+            <summary>
+            Default <see cref="T:Civil3D.Tools.Validation.Framework.IValidationEngine"/>. Runs every registered rule in order, times each one,
+            isolates per-rule failures (a failing rule is logged and skipped, never aborting the run),
+            honours cancellation between rules and aggregates the findings into categories, a severity
+            summary and top-level recommendations. Rules are constructor-injected and stateless.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Framework.ValidationEngine.#ctor(System.Collections.Generic.IEnumerable{Civil3D.Tools.Validation.Framework.IValidationRule},Microsoft.Extensions.Logging.ILogger{Civil3D.Tools.Validation.Framework.ValidationEngine})">
+            <summary>Creates the engine with the rules to execute.</summary>
+            <param name="rules">The registered rules; discovered through the container so new rules
+            compose without engine changes.</param>
+            <param name="logger">Logger for rule-level diagnostics.</param>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationEngine.Rules">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Framework.ValidationEngine.ExecuteRules(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Framework.ValidationEngine.Aggregate(Civil3D.Tools.Validation.Framework.RuleExecutionResult,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Framework.ValidationEngineResult">
+            <summary>
+            Immutable <see cref="T:Civil3D.Tools.Validation.Framework.IValidationResult"/> produced by <see cref="M:Civil3D.Tools.Validation.Framework.ValidationEngine.ExecuteRules(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)"/>.
+            </summary>
+            <param name="Issues">The findings, ordered by severity then code.</param>
+            <param name="Categories">Per-category severity roll-ups.</param>
+            <param name="Summary">The severity and rule roll-up of the findings.</param>
+            <param name="Recommendations">Top-level recommendations.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Framework.ValidationEngineResult.#ctor(System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Validation.Dtos.ValidationIssue},System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Validation.Dtos.ValidationCategory},Civil3D.Tools.Validation.Dtos.ValidationSummary,System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Validation.Dtos.ValidationRecommendation})">
+            <summary>
+            Immutable <see cref="T:Civil3D.Tools.Validation.Framework.IValidationResult"/> produced by <see cref="M:Civil3D.Tools.Validation.Framework.ValidationEngine.ExecuteRules(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)"/>.
+            </summary>
+            <param name="Issues">The findings, ordered by severity then code.</param>
+            <param name="Categories">Per-category severity roll-ups.</param>
+            <param name="Summary">The severity and rule roll-up of the findings.</param>
+            <param name="Recommendations">Top-level recommendations.</param>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationEngineResult.Issues">
+            <summary>The findings, ordered by severity then code.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationEngineResult.Categories">
+            <summary>Per-category severity roll-ups.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationEngineResult.Summary">
+            <summary>The severity and rule roll-up of the findings.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Framework.ValidationEngineResult.Recommendations">
+            <summary>Top-level recommendations.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Rules.DuplicateCogoPointNumberRule">
+            <summary>
+            Finds COGO points that share a point number. Point numbers are the primary key of a point
+            set, so duplicates are ambiguous. Warning severity.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.DuplicateCogoPointNumberRule.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.DuplicateCogoPointNumberRule.Category">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Rules.DuplicateCogoPointNumberRule.Evaluate(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Rules.DuplicateNameRule">
+            <summary>
+            Finds objects that share a name within the same collection (alignments, surfaces, profiles,
+            corridors and pipe networks). COGO points are excluded because they are identified by point
+            number, which the <c>duplicate-cogo-point-numbers</c> rule covers. Warning severity.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.DuplicateNameRule.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.DuplicateNameRule.Category">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Rules.DuplicateNameRule.Evaluate(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Rules.EmptyCollectionRule">
+            <summary>
+            Flags domain collections that are unexpectedly empty. Information severity: an empty
+            collection is only a finding when the drawing otherwise contains Civil 3D content, so callers
+            can decide whether emptiness is expected for their workflow.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.EmptyCollectionRule.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.EmptyCollectionRule.Category">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Rules.EmptyCollectionRule.Evaluate(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Rules.MissingDescriptionRule">
+            <summary>
+            Finds objects without a description across every discipline that exposes one (alignments,
+            surfaces, profiles, corridors, pipe networks and COGO points). Information severity.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.MissingDescriptionRule.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.MissingDescriptionRule.Category">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Rules.MissingDescriptionRule.Evaluate(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Rules.PipeNetworkWithoutStructureRule">
+            <summary>
+            Finds pipe networks that contain no structures. A network without structures is often
+            incomplete, though some all-pipe networks are valid. Warning severity.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.PipeNetworkWithoutStructureRule.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.PipeNetworkWithoutStructureRule.Category">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Rules.PipeNetworkWithoutStructureRule.Evaluate(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Rules.ProfileWithoutAlignmentRule">
+            <summary>
+            Finds profiles with no owning alignment. A profile whose <c>AlignmentId</c> is 0 (the DTO's
+            "none" value) has no parent alignment; profiles whose alignment id is non-zero but missing
+            are covered by the <c>unresolved-references</c> rule. Warning severity.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.ProfileWithoutAlignmentRule.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.ProfileWithoutAlignmentRule.Category">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Rules.ProfileWithoutAlignmentRule.Evaluate(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Rules.UnresolvedReferenceRule">
+            <summary>
+            Finds object-to-object references that fail to resolve: profiles and corridors referencing a
+            missing alignment, and alignments and corridors referencing a missing style. Error severity.
+            Only relationships already exposed by the domain DTOs are checked.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.UnresolvedReferenceRule.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.UnresolvedReferenceRule.Category">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Rules.UnresolvedReferenceRule.Evaluate(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Rules.UnusedStyleRule">
+            <summary>
+            Finds alignment and corridor styles that are not referenced by any inspected object. Only
+            object kinds whose referencing objects are exposed by the domain DTOs can be checked for
+            usage; other style kinds are ignored. Information severity.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.UnusedStyleRule.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Rules.UnusedStyleRule.Category">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Rules.UnusedStyleRule.Evaluate(Civil3D.Tools.Validation.Framework.ValidationData,Civil3D.Tools.Validation.Framework.IValidationContext)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Tools.DesignValidationReportTool">
+            <summary>
+            Tool <c>design_validation_report</c>: runs every registered validation rule against the active
+            Civil 3D drawing and returns a consolidated read-only report of the findings, severity
+            roll-ups and recommendations. Runs through the workflow framework with progress reporting,
+            cancellation and structured logging. Fails with <c>E_NO_ACTIVE_DOCUMENT</c> when no drawing is
+            open.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Tools.DesignValidationReportTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Workflows.IWorkflowDispatcher,System.IServiceProvider)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The workflow dispatcher (validation, permission, timeout, progress, events).</param>
+            <param name="services">The container exposed to workflow steps via the context.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Tools.DesignValidationReportTool.CreateWorkflow(Autodesk.Mcp.Sdk.Tools.EmptyParameters,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Tools.DesignValidationReportTool.MapResult(Civil3D.Domain.Workflows.WorkflowResult{Civil3D.Tools.Validation.Dtos.DesignValidationReport})">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflow">
+            <summary>
+            The <c>design_validation_report</c> workflow: collects drawing and domain data through existing
+            domain services, runs every registered validation rule through the
+            <see cref="T:Civil3D.Tools.Validation.Framework.IValidationEngine"/> and generates the report. Read-only end to end. Steps
+            resolve their dependencies from the workflow context; the tool creates a fresh workflow
+            instance per invocation.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflow.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflow.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflow.Timeout">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflow.Steps">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflow.State">
+            <summary>The per-execution shared state written by the steps.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflow.#ctor">
+            <summary>Creates the workflow with its steps and shared state.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowHandler">
+            <summary>
+            Runs the design-validation workflow. The base class executes the ordered steps (which collect,
+            validate, aggregate and compose the report); this handler only returns the report the steps
+            produced.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowHandler.ProduceResultAsync(Civil3D.Tools.Validation.Workflow.DesignValidationWorkflow,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState">
+            <summary>
+            Mutable working state shared between the steps of one design-validation workflow execution. A
+            fresh instance is created with every workflow; it is never reused across runs, so the mutable
+            collections are safe. Steps write materialized DTOs here; the report step composes them.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.Drawing">
+            <summary>The active drawing snapshot collected by the drawing step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.Statistics">
+            <summary>The lightweight drawing statistics collected by the drawing step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.Alignments">
+            <summary>All alignments in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.Surfaces">
+            <summary>All surfaces in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.Profiles">
+            <summary>All profiles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.Corridors">
+            <summary>All corridors in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.PipeNetworks">
+            <summary>All pipe networks in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.CogoPoints">
+            <summary>All COGO points in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.Styles">
+            <summary>All styles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.Execution">
+            <summary>The raw engine output produced by the rule-execution step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.Result">
+            <summary>The aggregated engine output produced by the aggregation step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState.Report">
+            <summary>The final report produced by the report step.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Workflow.ValidateInputStep">
+            <summary>
+            The five stages of the design-validation workflow. Steps resolve their domain services and the
+            validation engine from the workflow context (never Autodesk APIs), report progress and honour
+            cancellation between reads. The dispatcher's completion milestone is the sixth spec stage,
+            "Complete".
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.ValidateInputStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.ValidateInputStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Workflow.CollectDomainDataStep">
+            <summary>Collects the active drawing snapshot, the lightweight statistics and every domain collection.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.CollectDomainDataStep.#ctor(Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState)">
+            <summary>Collects the active drawing snapshot, the lightweight statistics and every domain collection.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.CollectDomainDataStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.CollectDomainDataStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Workflow.ExecuteValidationRulesStep">
+            <summary>Runs every registered validation rule through the engine over the collected data.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.ExecuteValidationRulesStep.#ctor(Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState)">
+            <summary>Runs every registered validation rule through the engine over the collected data.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.ExecuteValidationRulesStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.ExecuteValidationRulesStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Workflow.AggregateResultsStep">
+            <summary>Aggregates the engine output into the report sections (summary, categories, recommendations).</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.AggregateResultsStep.#ctor(Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState)">
+            <summary>Aggregates the engine output into the report sections (summary, categories, recommendations).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.AggregateResultsStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.AggregateResultsStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Workflow.GenerateReportStep">
+            <summary>Composes the final report from the collected data, engine output and execution summary.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.GenerateReportStep.#ctor(Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState,System.Int32)">
+            <summary>Composes the final report from the collected data, engine output and execution summary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Validation.Workflow.GenerateReportStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.GenerateReportStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowStateExtensions">
+            <summary>Counts the materialized domain objects held by the state.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowStateExtensions.ObjectCount(Civil3D.Tools.Validation.Workflow.DesignValidationWorkflowState)">
+            <summary>The total number of domain objects collected so far.</summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,446 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Surface</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Surface.Analysis.SurfaceComparer">
+            <summary>
+            Pure, Autodesk-free comparison engine for the surface comparison report. Compares two
+            <see cref="T:Civil3D.Domain.Surfaces.Dtos.SurfaceInfo"/> snapshots using only the metrics the domain layer exposes (name,
+            kind, point count, minimum/maximum/mean elevation) and produces the per-metric comparisons,
+            differences, optional numeric statistics and optional recommendations. Triangle counts,
+            boundary counts, extents and build status are not exposed by the current DTOs and are
+            therefore omitted rather than invented. The class holds no state; every method is static, so
+            it is trivially testable.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Analysis.SurfaceComparer.Compare(Civil3D.Tools.Surface.Analysis.SurfaceComparisonData)">
+            <summary>Compares the two surfaces in the snapshot.</summary>
+            <param name="data">The loaded surfaces and thresholds.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Analysis.SurfaceComparisonData">
+            <summary>
+            Immutable snapshot the comparison engine consumes: the two loaded surfaces plus the
+            thresholds. Produced by the workflow's load step and consumed by
+            <see cref="T:Civil3D.Tools.Surface.Analysis.SurfaceComparer"/>. Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Analysis.SurfaceComparisonData.ExistingSurface">
+            <summary>The existing (reference) surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Analysis.SurfaceComparisonData.ProposedSurface">
+            <summary>The proposed (candidate) surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Analysis.SurfaceComparisonData.Options">
+            <summary>The thresholds to apply; defaults when omitted.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Analysis.SurfaceComparisonData.IncludeStatistics">
+            <summary>When true, the engine computes the numeric statistics section.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Analysis.SurfaceComparisonData.IncludeRecommendations">
+            <summary>When true, the engine produces recommendations.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Analysis.SurfaceComparisonOptions">
+            <summary>
+            Thresholds used by the comparison engine to decide when a metric difference is significant
+            and which recommendations to emit. All values are in drawing units / counts; defaults apply
+            when the caller supplies none.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Analysis.SurfaceComparisonOptions.Default">
+            <summary>The default threshold set.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Analysis.SurfaceComparisonOptions.PointCountDifferenceRatio">
+            <summary>
+            A point-count difference of at least this ratio of the larger count is flagged as
+            significant and produces a <c>Large point-count difference</c> recommendation.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Analysis.SurfaceComparisonOptions.ElevationRangeTolerance">
+            <summary>An elevation-range (max − min) difference at or above this value (drawing units) is significant.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Analysis.SurfaceComparisonOptions.MeanElevationTolerance">
+            <summary>A mean-elevation difference at or above this value (drawing units) is significant.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Analysis.SurfaceComparisonOptions.OutdatedSurfaceRatio">
+            <summary>
+            When the proposed point count is below this ratio of the existing count, the proposed
+            surface is considered potentially outdated or low resolution.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Analysis.SurfaceComparisonResult">
+            <summary>
+            The comparison-engine output: the headline summary, per-metric comparisons, the differences,
+            optional statistics and optional recommendations. Immutable; produced by
+            <see cref="M:Civil3D.Tools.Surface.Analysis.SurfaceComparer.Compare(Civil3D.Tools.Surface.Analysis.SurfaceComparisonData)"/>.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Analysis.SurfaceComparisonResult.#ctor(Civil3D.Tools.Surface.Dtos.SurfaceComparisonSummary,System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Surface.Dtos.SurfaceMetricComparison},System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Surface.Dtos.SurfaceDifference},Civil3D.Tools.Surface.Dtos.SurfaceComparisonStatistics,System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Surface.Dtos.ComparisonRecommendation})">
+            <summary>
+            The comparison-engine output: the headline summary, per-metric comparisons, the differences,
+            optional statistics and optional recommendations. Immutable; produced by
+            <see cref="M:Civil3D.Tools.Surface.Analysis.SurfaceComparer.Compare(Civil3D.Tools.Surface.Analysis.SurfaceComparisonData)"/>.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Dtos.ComparisonRecommendation">
+            <summary>
+            A recommendation derived purely from the compared metrics, for example to review a large
+            point-count difference before running volume calculations.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.ComparisonRecommendation.Title">
+            <summary>A concise title, for example <c>Large point-count difference</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.ComparisonRecommendation.Description">
+            <summary>Why the recommendation was produced.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.ComparisonRecommendation.Severity">
+            <summary>How important the recommendation is.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.ComparisonRecommendation.SuggestedAction">
+            <summary>The action to take.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.ComparisonRecommendation.RelatedSurface">
+            <summary>The surface the recommendation relates to, when applicable.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Dtos.ComparisonSeverity">
+            <summary>
+            Severity of a surface comparison finding, ordered from benign observation to blocking
+            problem. The report uses it on both differences and recommendations so callers can
+            prioritise review.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.Surface.Dtos.ComparisonSeverity.Information">
+            <summary>Informational observation; no action required.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Surface.Dtos.ComparisonSeverity.Warning">
+            <summary>Potential data-quality issue worth reviewing.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Surface.Dtos.ComparisonSeverity.Error">
+            <summary>Definite problem that should be resolved.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Surface.Dtos.ComparisonSeverity.Critical">
+            <summary>Problem likely to affect downstream production use.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Dtos.SurfaceComparisonReport">
+            <summary>
+            The <c>surface_comparison_report</c> result: a structured, read-only comparison of two Civil
+            3D surfaces using only the metrics the domain layer exposes. Combines the headline summary,
+            per-metric comparisons, the differences, optional numeric statistics and optional
+            recommendations. Immutable and Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonReport.Summary">
+            <summary>The headline summary of the comparison.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonReport.Metrics">
+            <summary>Every compared metric, existing vs proposed.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonReport.Differences">
+            <summary>The metrics that differ, ordered by severity.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonReport.Statistics">
+            <summary>Numeric deltas; null when the request disabled statistics.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonReport.Recommendations">
+            <summary>Recommendations; empty when the request disabled them.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonReport.Execution">
+            <summary>Timing and step accounting for the workflow run.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Dtos.SurfaceComparisonRequest">
+            <summary>
+            Input for <c>surface_comparison_report</c>: the two surfaces to compare, identified by their
+            stable numeric ids. Both optional toggles default to <see langword="true"/> so the full
+            report is produced unless the caller opts out.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonRequest.ExistingSurfaceId">
+            <summary>The id of the existing (reference) surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonRequest.ProposedSurfaceId">
+            <summary>The id of the proposed (candidate) surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonRequest.IncludeStatistics">
+            <summary>When true (default), the report includes the numeric statistics section.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonRequest.IncludeRecommendations">
+            <summary>When true (default), the report includes the recommendation section.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Dtos.SurfaceComparisonStatistics">
+            <summary>
+            Optional numeric statistics of the comparison (proposed minus existing for every delta).
+            Produced only when <c>IncludeStatistics</c> is set on the request.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonStatistics.PointCountDelta">
+            <summary>The difference in surface definition points (proposed − existing).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonStatistics.PointCountDeltaPercent">
+            <summary>The relative point-count change as a percentage of the larger count; 0 when both are empty.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonStatistics.MinElevationDelta">
+            <summary>The difference in minimum elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonStatistics.MaxElevationDelta">
+            <summary>The difference in maximum elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonStatistics.MeanElevationDelta">
+            <summary>The difference in mean (average) elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonStatistics.ElevationRangeDelta">
+            <summary>The difference in elevation range (max − min).</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Dtos.SurfaceComparisonSummary">
+            <summary>
+            The headline of the surface comparison: the identities of both surfaces, the number of
+            metrics/differences/recommendations and an overall verdict.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonSummary.ExistingSurfaceId">
+            <summary>The id of the existing (reference) surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonSummary.ExistingSurfaceName">
+            <summary>The name of the existing surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonSummary.ProposedSurfaceId">
+            <summary>The id of the proposed (candidate) surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonSummary.ProposedSurfaceName">
+            <summary>The name of the proposed surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonSummary.MetricCount">
+            <summary>The number of metrics compared.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonSummary.DifferenceCount">
+            <summary>The number of metrics that differ.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonSummary.SignificantDifferenceCount">
+            <summary>The number of differences flagged as significant.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonSummary.RecommendationCount">
+            <summary>The number of recommendations produced.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceComparisonSummary.Verdict">
+            <summary>An overall verdict: <c>Compatible</c> or <c>Review Required</c>.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Dtos.SurfaceDifference">
+            <summary>
+            A single difference between the two surfaces for one metric, with its severity and a
+            human-readable description.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceDifference.MetricKey">
+            <summary>The metric that differs, for example <c>maxElevation</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceDifference.MetricName">
+            <summary>The metric name, for example <c>Maximum elevation</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceDifference.Description">
+            <summary>A description of the difference, for example <c>Maximum elevation is 3.2 higher.</c></summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceDifference.Severity">
+            <summary>How important the difference is.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Dtos.SurfaceMetricComparison">
+            <summary>
+            One compared metric between the two surfaces. Values are rendered as strings so both
+            numeric and textual metrics (names, surface kinds) share one shape.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceMetricComparison.MetricKey">
+            <summary>A stable machine-readable metric key, for example <c>pointCount</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceMetricComparison.MetricName">
+            <summary>A human-readable metric name, for example <c>Point count</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceMetricComparison.ExistingValue">
+            <summary>The existing surface's value, rendered for display.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceMetricComparison.ProposedValue">
+            <summary>The proposed surface's value, rendered for display.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceMetricComparison.Unit">
+            <summary>The unit of the metric, for example <c>points</c> or <c>elevation</c>; empty for unitless metrics.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.SurfaceMetricComparison.IsSignificant">
+            <summary>True when the metric differs in a way that matters (see the comparison options).</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Dtos.WorkflowExecutionSummary">
+            <summary>
+            Timing and step accounting for the workflow run that produced the report.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.WorkflowExecutionSummary.WorkflowName">
+            <summary>The workflow name, <c>surface.comparison.report</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.WorkflowExecutionSummary.StartedAtUtc">
+            <summary>UTC timestamp when the workflow started.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.WorkflowExecutionSummary.FinishedAtUtc">
+            <summary>UTC timestamp when the report was generated.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.WorkflowExecutionSummary.Elapsed">
+            <summary>Total execution duration.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.WorkflowExecutionSummary.TotalSteps">
+            <summary>The total number of workflow steps.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Dtos.WorkflowExecutionSummary.CompletedSteps">
+            <summary>The number of steps that completed.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Tools.SurfaceComparisonReportTool">
+            <summary>
+            Tool <c>surface_comparison_report</c>: compares two Civil 3D surfaces identified by their ids
+            and produces a structured read-only comparison report — per-metric comparisons, differences
+            with severity, optional numeric statistics and optional recommendations. Runs through the
+            workflow framework with progress reporting, cancellation and structured logging. Fails with
+            <c>E_NO_ACTIVE_DOCUMENT</c> when no drawing is open, <c>E_OBJECT_NOT_FOUND</c> when either id
+            does not exist and <c>E_INVALID_PARAMETERS</c> when the ids are missing or identical.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Tools.SurfaceComparisonReportTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Workflows.IWorkflowDispatcher,System.IServiceProvider)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The workflow dispatcher (validation, permission, timeout, progress, events).</param>
+            <param name="services">The container exposed to workflow steps via the context.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Tools.SurfaceComparisonReportTool.CreateWorkflow(Civil3D.Tools.Surface.Dtos.SurfaceComparisonRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Tools.SurfaceComparisonReportTool.MapResult(Civil3D.Domain.Workflows.WorkflowResult{Civil3D.Tools.Surface.Dtos.SurfaceComparisonReport})">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflow">
+            <summary>
+            The <c>surface_comparison_report</c> workflow: validates the request, loads both surfaces
+            exactly once through the read-only surface service, runs the pure <see cref="T:Civil3D.Tools.Surface.Analysis.SurfaceComparer"/>
+            and generates the comparison report. Read-only end to end. Steps resolve their dependencies
+            from the workflow context; the tool creates a fresh workflow instance per invocation.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflow.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflow.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflow.Timeout">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflow.Steps">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflow.State">
+            <summary>The per-execution shared state written by the steps.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflow.#ctor(Civil3D.Tools.Surface.Dtos.SurfaceComparisonRequest)">
+            <summary>Creates the workflow with its steps and shared state.</summary>
+            <param name="request">The validated comparison request.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowHandler">
+            <summary>
+            Runs the surface-comparison workflow. The base class executes the ordered steps (which load,
+            compare and compose the report); this handler only returns the report the steps produced.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowHandler.ProduceResultAsync(Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflow,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowState">
+            <summary>
+            Mutable working state shared between the steps of one surface-comparison workflow execution.
+            A fresh instance is created with every workflow; it is never reused across runs, so the
+            mutable collections are safe. Steps write materialized DTOs here; the report step composes
+            them.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowState.Request">
+            <summary>The request driving this execution.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowState.ExistingSurface">
+            <summary>The existing (reference) surface loaded by the metadata step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowState.ProposedSurface">
+            <summary>The proposed (candidate) surface loaded by the metadata step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowState.Data">
+            <summary>The immutable comparison snapshot built by the load step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowState.Result">
+            <summary>The comparison output produced by the analysis step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowState.Report">
+            <summary>The final report produced by the report step.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Workflow.ValidateInputStep">
+            <summary>
+            The five stages of the surface-comparison workflow. Steps resolve their domain services from
+            the workflow context (never Autodesk APIs), report progress and honour cancellation between
+            reads. The dispatcher's completion milestone is the sixth spec stage, "Complete".
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.ValidateInputStep.#ctor(Civil3D.Tools.Surface.Dtos.SurfaceComparisonRequest)">
+            <summary>
+            The five stages of the surface-comparison workflow. Steps resolve their domain services from
+            the workflow context (never Autodesk APIs), report progress and honour cancellation between
+            reads. The dispatcher's completion milestone is the sixth spec stage, "Complete".
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.ValidateInputStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.ValidateInputStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Workflow.LoadSurfaceMetadataStep">
+            <summary>Loads both surfaces exactly once through the read-only surface service.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.LoadSurfaceMetadataStep.#ctor(Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowState)">
+            <summary>Loads both surfaces exactly once through the read-only surface service.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.LoadSurfaceMetadataStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.LoadSurfaceMetadataStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Workflow.LoadComparisonDataStep">
+            <summary>Builds the immutable comparison snapshot the engine consumes.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.LoadComparisonDataStep.#ctor(Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowState)">
+            <summary>Builds the immutable comparison snapshot the engine consumes.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.LoadComparisonDataStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.LoadComparisonDataStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Workflow.AnalyzeDifferencesStep">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.Surface.Analysis.SurfaceComparer"/> over the loaded snapshot.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.AnalyzeDifferencesStep.#ctor(Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowState)">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.Surface.Analysis.SurfaceComparer"/> over the loaded snapshot.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.AnalyzeDifferencesStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.AnalyzeDifferencesStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Surface.Workflow.GenerateReportStep">
+            <summary>Composes the final report from the comparison output and execution summary.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.GenerateReportStep.#ctor(Civil3D.Tools.Surface.Workflow.SurfaceComparisonWorkflowState,System.Int32)">
+            <summary>Composes the final report from the comparison output and execution summary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Surface.Workflow.GenerateReportStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Surface.Workflow.GenerateReportStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

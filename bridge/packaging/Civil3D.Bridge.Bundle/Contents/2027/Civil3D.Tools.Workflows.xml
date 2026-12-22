@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Workflows</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Workflows.WorkflowErrorMapper">
+            <summary>
+            Translates workflow failures into stable protocol errors so raw exceptions never cross the
+            pipe. <see cref="T:Civil3D.Domain.Workflows.WorkflowException"/> codes map 1:1 to <c>ErrorCode</c> values; a
+            <see cref="T:Civil3D.Domain.Errors.DomainException"/> thrown by a handler/step maps to the same codes the read-only
+            and editing tools use.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.Workflows.WorkflowToolBase`4">
+            <summary>
+            Base for every long-running workflow tool (Phase 7A): binds a strongly typed MCP tool to a
+            workflow and runs it through the <see cref="T:Civil3D.Domain.Workflows.IWorkflowDispatcher"/> pipeline (validation,
+            permission, timeout/cancellation, progress, events, structured logging). Builds the
+            per-invocation <see cref="T:Civil3D.Domain.Workflows.WorkflowContext"/> from the tool execution context, resolves the
+            granted permission from the tool's own <c>[McpTool]</c> manifest permission, and maps
+            <see cref="T:Civil3D.Domain.Workflows.WorkflowException"/> / <see cref="T:Civil3D.Domain.Errors.DomainException"/> to protocol error codes.
+            </summary>
+            <typeparam name="TIn">Tool input DTO; must be a class with a parameterless constructor.</typeparam>
+            <typeparam name="TOut">Tool output DTO.</typeparam>
+            <typeparam name="TWorkflow">The workflow type produced from the input.</typeparam>
+            <typeparam name="TResult">The workflow result type.</typeparam>
+        </member>
+        <member name="M:Civil3D.Tools.Workflows.WorkflowToolBase`4.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Workflows.IWorkflowDispatcher,System.IServiceProvider)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The workflow dispatcher (full pipeline).</param>
+            <param name="services">The container, exposed to workflow steps via the context so they can
+            resolve domain services and repositories lazily.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Workflows.WorkflowToolBase`4.CreateWorkflow(`0,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <summary>Builds the workflow from the bound tool input.</summary>
+            <param name="input">The bound tool parameters.</param>
+            <param name="context">Per-invocation execution context.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Workflows.WorkflowToolBase`4.MapResult(Civil3D.Domain.Workflows.WorkflowResult{`3})">
+            <summary>Maps the workflow result to the tool output DTO.</summary>
+            <param name="result">The workflow execution result.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Workflows.WorkflowToolBase`4.ExecuteToolCoreAsync(`0,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Workflows.WorkflowToolBase`4.GetConfiguration(`0,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <summary>
+            Configuration exposed to workflow steps through <see cref="P:Civil3D.Domain.Workflows.WorkflowContext.Configuration"/>.
+            Override to supply workflow settings; the default is empty.
+            </summary>
+            <param name="input">The bound tool parameters.</param>
+            <param name="context">Per-invocation execution context.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Workflows.WorkflowToolBase`4.ResolveGrantedPermission(System.Type)">
+            <summary>The permission granted to this tool, taken from its own <c>[McpTool]</c> manifest.</summary>
+        </member>
+    </members>
+</doc>

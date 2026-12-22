@@ -1,0 +1,217 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Abstractions</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Abstractions.ActiveDrawing">
+            <summary>
+            Immutable snapshot of the active drawing taken once per invocation. Produced by
+            <see cref="M:Civil3D.Tools.Abstractions.ICivil3DSession.GetActiveDrawing"/>; tools map it (plus version metadata) into their
+            wire DTOs. Contains no Autodesk types so it can be freely constructed in tests.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.DrawingName">
+            <summary>The file name of the active drawing, for example <c>Site-Plan.dwg</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.DrawingPath">
+            <summary>The full path of the active drawing file.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.DrawingVersion">
+            <summary>The DWG file format version, for example <c>AC1032</c> (AutoCAD 2025).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.IsModified">
+            <summary>True when the drawing contains unsaved changes (DBMOD &gt; 0).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.IsReadOnly">
+            <summary>True when the drawing file is read-only.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.CurrentLayout">
+            <summary>The name of the currently active layout, for example <c>Model</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.IsModelSpaceActive">
+            <summary>True when model space is the active space (tiled mode).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.DatabaseFingerprint">
+            <summary>A stable fingerprint of the database content, for change detection.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.Civil3DVersion">
+            <summary>The version of the host Civil 3D application, for example <c>25.0</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.OpenDocumentsCount">
+            <summary>The number of documents currently open in the application.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.CurrentDocumentName">
+            <summary>The file name of the current document (equals <see cref="P:Civil3D.Tools.Abstractions.ActiveDrawing.DrawingName"/> for the active document).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.ActiveDrawing.CurrentDocumentPath">
+            <summary>The full path of the current document (equals <see cref="P:Civil3D.Tools.Abstractions.ActiveDrawing.DrawingPath"/> for the active document).</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Abstractions.Civil3DToolBase`2">
+            <summary>
+            Common base for every Civil 3D tool. Provides the standard responsibilities shared by all tools:
+            <list type="bullet">
+            <item>access to the active drawing through the injected <see cref="T:Civil3D.Tools.Abstractions.ICivil3DSession"/> (document availability validation, no duplicate Autodesk code);</item>
+            <item>access to the per-invocation execution context and its scoped logger;</item>
+            <item>standard exception handling: <c>BridgeException</c> and cancellation pass through unchanged, every other failure is logged and mapped to <c>E_INTERNAL</c> so raw Autodesk exceptions never cross the pipe;</item>
+            <item>execution logging (tool, drawing name, execution time, correlation/session ids, result size).</item>
+            </list>
+            Database, editor and transaction access are intentionally not typed members of this class: they are
+            provided by Autodesk-free service contracts (<see cref="T:Civil3D.Tools.Abstractions.ICivil3DSession"/>, <see cref="T:Civil3D.Tools.Abstractions.IDrawingStatisticsService"/>,
+            and future domain services) whose real implementations live in the tool assemblies. That keeps this base
+            fully unit-testable without Civil 3D.
+            </summary>
+            <typeparam name="TIn">Input DTO; must be a class with a parameterless constructor.</typeparam>
+            <typeparam name="TOut">Output DTO (or plain class).</typeparam>
+        </member>
+        <member name="M:Civil3D.Tools.Abstractions.Civil3DToolBase`2.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession)">
+            <summary>Creates the tool with its session dependency.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.Civil3DToolBase`2.Session">
+            <summary>The session contract used to resolve the active drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.Civil3DToolBase`2.RequiresApplicationContext">
+            <inheritdoc />
+            <remarks>
+            All Civil 3D tools touch Autodesk APIs and must run on the application context. Sealed so a
+            future tool cannot accidentally disable marshaling.
+            </remarks>
+        </member>
+        <member name="M:Civil3D.Tools.Abstractions.Civil3DToolBase`2.ExecuteCoreAsync(`0,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Abstractions.Civil3DToolBase`2.ExecuteToolCoreAsync(`0,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <summary>
+            Executes the tool with strongly typed input. Implementations access the active drawing via
+            <see cref="M:Civil3D.Tools.Abstractions.Civil3DToolBase`2.RequireActiveDrawing(Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)"/> and return an immutable DTO.
+            </summary>
+            <param name="input">Bound input parameters.</param>
+            <param name="context">Per-invocation execution context.</param>
+            <param name="cancellationToken">Effective cancellation token.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Abstractions.Civil3DToolBase`2.RequireActiveDrawing(Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <summary>
+            Returns the active drawing snapshot or throws <c>E_NO_ACTIVE_DOCUMENT</c>.
+            </summary>
+            <param name="context">Per-invocation execution context (carries correlation/session ids for the error).</param>
+        </member>
+        <member name="T:Civil3D.Tools.Abstractions.DrawingStatistics">
+            <summary>
+            Fast, read-only summary of a drawing's symbol tables and spaces. Computed once by an
+            <see cref="T:Civil3D.Tools.Abstractions.IDrawingStatisticsService"/> implementation inside a single read-only transaction;
+            never involves geometry analysis. Contains no Autodesk types so it can be freely asserted in tests.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.LayerCount">
+            <summary>Number of entries in the layer table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.BlockCount">
+            <summary>Number of entries in the block table (includes model space, paper space and all blocks).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.XRefCount">
+            <summary>Number of block table records that are external references (xrefs).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.EntityCount">
+            <summary>Total entities in model space and all paper space layouts.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.ModelSpaceEntityCount">
+            <summary>Number of entities in model space.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.PaperSpaceEntityCount">
+            <summary>Number of entities in all paper space layouts combined.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.ViewportCount">
+            <summary>Number of viewport objects in all paper space layouts.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.TextStyleCount">
+            <summary>Number of entries in the text style table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.DimensionStyleCount">
+            <summary>Number of entries in the dimension style table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.LinetypeCount">
+            <summary>Number of entries in the linetype table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.RegisteredApplicationCount">
+            <summary>Number of entries in the registered application table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.DictionaryCount">
+            <summary>Number of dictionaries under the named objects dictionary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.DrawingStatistics.ApproximateDrawingSizeBytes">
+            <summary>Approximate on-disk size of the drawing file in bytes; 0 when the file is unsaved or unavailable.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Abstractions.ICivil3DSession">
+            <summary>
+            Read-only view over the host application session (Civil 3D). The bridge registers a real
+            implementation that reads <c>Application.DocumentManager.MdiActiveDocument</c>; tests substitute
+            an in-memory fake. All document availability checks flow through this contract so tool code and
+            unit tests never touch the Autodesk API directly.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Abstractions.ICivil3DSession.GetActiveDrawing">
+            <summary>
+            Returns a snapshot of the active drawing, or <see langword="null"/> when no drawing is
+            open. Must be invoked on the application context (all Civil 3D tools run there via
+            <see cref="P:Civil3D.Tools.Abstractions.Civil3DToolBase`2.RequiresApplicationContext"/>).
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.Abstractions.IDrawingStatisticsService">
+            <summary>
+            Computes the lightweight statistics of the active drawing (symbol table counts, space entity
+            counts, approximate file size). The bridge registers a real implementation that runs a single
+            read-only transaction over the active database; tests substitute an in-memory fake.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Abstractions.IDrawingStatisticsService.GetStatistics(Civil3D.Tools.Abstractions.ActiveDrawing,System.Threading.CancellationToken)">
+            <summary>
+            Computes the drawing statistics. Implementations must open, read, commit and dispose a
+            read-only transaction — never edit the drawing — and must map any failure to a
+            <c>BridgeException</c> (for example <c>E_TRANSACTION_FAILED</c>).
+            </summary>
+            <param name="drawing">The validated active drawing snapshot.</param>
+            <param name="cancellationToken">Effective cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Abstractions.ISaveDrawingService">
+            <summary>
+            Persists the active drawing to its current path and optionally refreshes the current view to
+            the drawing extents so newly created geometry (for example pipes) is visible. The bridge
+            registers a real implementation that saves the active database and zooms on the application
+            context; tests substitute an in-memory fake.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Abstractions.ISaveDrawingService.Save(Civil3D.Tools.Abstractions.ActiveDrawing,System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            Saves the active drawing in place and, when <paramref name="zoomToExtents"/> is true, zooms
+            the current view to the drawing extents. Implementations must map any failure to a
+            <c>BridgeException</c> (for example <c>E_NO_ACTIVE_DOCUMENT</c> when no drawing is open or
+            <c>E_TRANSACTION_FAILED</c> when the drawing is read-only or has never been saved).
+            </summary>
+            <param name="drawing">The validated active drawing snapshot.</param>
+            <param name="zoomToExtents">When true, zoom to extents after saving.</param>
+            <param name="cancellationToken">Effective cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Abstractions.SaveDrawingResult">
+            <summary>
+            The immutable result of <c>save_drawing</c>: where the drawing was saved, when, and whether the
+            view was zoomed to the drawing extents. Serialized to the wire by the dispatcher.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.SaveDrawingResult.Success">
+            <summary>True when the drawing was saved to disk.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.SaveDrawingResult.DrawingName">
+            <summary>File name of the saved drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.SaveDrawingResult.DrawingPath">
+            <summary>Full path the drawing was saved to.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.SaveDrawingResult.SavedAtUtc">
+            <summary>UTC timestamp of the save.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Abstractions.SaveDrawingResult.ZoomedToExtents">
+            <summary>Whether the current view was zoomed to the drawing extents.</summary>
+        </member>
+    </members>
+</doc>

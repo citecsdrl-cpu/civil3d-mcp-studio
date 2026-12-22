@@ -1,0 +1,15 @@
+node_modules/
+dist/
+data/
+uploads/
+.env
+*.tsbuildinfo
+*.log
+connector-agent/sea-bundle.cjs
+connector-agent/sea-config.json
+connector-agent/sea-prep.blob
+connector-agent/installer/dist/
+connector-agent/installer/output/
+bridge/**/bin/
+bridge/**/obj/
+bridge/artifacts/

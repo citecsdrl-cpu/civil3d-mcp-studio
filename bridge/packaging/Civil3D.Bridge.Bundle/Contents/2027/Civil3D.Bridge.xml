@@ -1,0 +1,225 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Bridge</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Bridge.Configuration.BridgeOptions">
+            <summary>
+            Raw configuration values bound from <c>bridge.config.json</c> and environment overrides.
+            Mapped to <see cref="T:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions"/> by the DI extension.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.BridgeName">
+            <summary>Logical bridge name.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.Product">
+            <summary>Product identifier.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.ProductVersion">
+            <summary>Product version, not necessarily semantic (for example <c>2025</c>).</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.BridgeVersion">
+            <summary>Semantic version of the bridge assembly.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.SdkVersion">
+            <summary>Semantic version of the SDK the bridge is built against.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.PipeName">
+            <summary>Named pipe name; empty derives <c>autodesk-mcp-civil3d-&lt;pid&gt;</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.MaxConcurrentConnections">
+            <summary>Maximum simultaneous pipe connections.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.SupportedProducts">
+            <summary>Products this bridge serves.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.LogDirectory">
+            <summary>Directory for Serilog rolling files; empty derives <c>%LOCALAPPDATA%\AutodeskMcp\logs</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.SupportsStreaming">
+            <summary>True when streaming responses are supported.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.SupportsProgress">
+            <summary>True when <c>$/progress</c> notifications are emitted.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.SupportsCancellation">
+            <summary>True when <c>$/cancel</c> notifications are honored.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.SupportsConfirmation">
+            <summary>True when the confirmation flow is supported.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.RequireConfirmationForRename">
+            <summary>True when rename commands require explicit user confirmation (Phase 5B policy).</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.SupportsBatchRequests">
+            <summary>True when batch requests are supported.</summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Configuration.BridgeOptions.SupportsParallelExecution">
+            <summary>True when independent tools may run concurrently.</summary>
+        </member>
+        <member name="T:Civil3D.Bridge.Data.AutodeskDocumentContext">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Data.IAutodeskDocumentContext"/>: resolves the active drawing from the document
+            manager and hands its <see cref="T:Autodesk.AutoCAD.DatabaseServices.Database"/> to the read delegate. Throws
+            <c>DomainException(NoActiveDocument)</c> when no drawing is open and maps every other Autodesk
+            failure to <c>TransactionFailed</c>, so raw Autodesk exceptions never escape the domain layer.
+            Must only be invoked on the application context (the tool dispatcher guarantees this).
+            </summary>
+        </member>
+        <member name="P:Civil3D.Bridge.Data.AutodeskDocumentContext.HasActiveDocument">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Bridge.Data.AutodeskDocumentContext.ExecuteRead``1(System.Func{System.Object,``0},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Bridge.Data.AutodeskDocumentContext.ExecuteWrite``1(System.Func{System.Object,``0},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Bridge.Data.AutodeskTransactionProvider">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Commands.Transactions.ITransactionProvider"/>: resolves the active drawing, locks the document for
+            writing and begins a <see cref="T:Autodesk.AutoCAD.DatabaseServices.Transaction"/> via the database's TransactionManager. The
+            returned handle exposes the Autodesk transaction to the command handler (Phase 5B repositories
+            call <c>GetObject</c> on it) while the pipeline owns commit/rollback/disposal. Must only be
+            invoked on the application context (the tool dispatcher guarantees this).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Bridge.Data.AutodeskTransactionProvider.Begin(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Bridge.Data.AutodeskTransactionProvider.AutodeskWriteTransaction.Handle">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Bridge.Data.AutodeskTransactionProvider.AutodeskWriteTransaction.IsCommitted">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Bridge.Data.AutodeskTransactionProvider.AutodeskWriteTransaction.IsRolledBack">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Bridge.Data.AutodeskTransactionProvider.AutodeskWriteTransaction.IsDisposed">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Bridge.Data.AutodeskTransactionProvider.AutodeskWriteTransaction.Commit">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Bridge.Data.AutodeskTransactionProvider.AutodeskWriteTransaction.Rollback">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Bridge.Data.AutodeskTransactionProvider.AutodeskWriteTransaction.Dispose">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Bridge.DependencyInjection.BridgeServiceCollectionExtensions">
+            <summary>
+            Composition root for the Civil 3D Bridge. Registers the SDK-owned bridge infrastructure
+            (pipe host, router, handlers, catalog, endpoint registrar, host) plus the bridge-owned
+            services (info provider, application context, tool dispatcher). Constructor injection only.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Bridge.DependencyInjection.BridgeServiceCollectionExtensions.AddCivil3DBridge(Microsoft.Extensions.DependencyInjection.IServiceCollection,Civil3D.Bridge.Configuration.BridgeOptions)">
+            <summary>Registers all bridge services.</summary>
+            <param name="services">The service collection.</param>
+            <param name="options">Raw bridge configuration.</param>
+        </member>
+        <member name="T:Civil3D.Bridge.Diagnostics.Diag">
+            <summary>Temporary diagnostic logger writing to %TEMP%\bridge-diag.log (diagnosis only).</summary>
+        </member>
+        <member name="T:Civil3D.Bridge.Execution.AutodeskApplicationContext">
+            <summary>
+            Real application-context implementation: queues tool work and executes it on the AutoCAD
+            application context through the <c>Application.Idle</c> event, which always fires on the main
+            thread. (The previous implementation used <c>DocumentManager.ExecuteInApplicationContext</c>,
+            but in AutoCAD 2025 — an in-process .NET 8 host — its callback ran on a thread-pool thread,
+            so Autodesk API access happened off the main thread and corrupted the WPF ribbon, hanging the
+            tool dispatcher. The idle-queue is FIFO, matching the tool dispatcher's serialization, and
+            tools complete synchronously in practice so the UI is never blocked for long.)
+            </summary>
+        </member>
+        <member name="M:Civil3D.Bridge.Execution.AutodeskApplicationContext.ExecuteAsync``1(System.Func{System.Threading.Tasks.Task{``0}},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Bridge.Execution.IApplicationContext">
+            <summary>
+            Abstraction over the host application's main thread. The Bridge implements this with
+            <c>Autodesk.AutoCAD.ApplicationServices.Application.DocumentManager.ExecuteInApplicationContext</c>;
+            tests substitute an in-line implementation. All Autodesk API access must flow through it.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Bridge.Execution.IApplicationContext.ExecuteAsync``1(System.Func{System.Threading.Tasks.Task{``0}},System.Threading.CancellationToken)">
+            <summary>Executes the action on the application context and awaits its result.</summary>
+            <typeparam name="T">Result type.</typeparam>
+            <param name="action">The work to marshal; must start synchronously on the application context.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Bridge.Execution.ToolDispatcher">
+            <summary>
+            FIFO dispatcher implementing <see cref="T:Autodesk.Mcp.Sdk.Dispatch.IToolExecutor"/>. Callers enqueue a work item and await
+            its completion; a single worker executes items strictly in order (Autodesk APIs are
+            single-threaded, and the dispatcher serializes them). Each item is registered in the
+            <see cref="T:Autodesk.Mcp.Sdk.Dispatch.CancellationRegistry"/> so <c>$/cancel</c> can abort it, and a per-item timeout
+            (manifest value or request override) cancels the work when exceeded. Tools that require the
+            application context are marshaled through <see cref="T:Civil3D.Bridge.Execution.IApplicationContext"/>; all others run
+            directly on the worker. Graceful shutdown drains queued work and cancels in-flight work.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Bridge.Execution.ToolDispatcher.#ctor(Autodesk.Mcp.Sdk.Discovery.IToolCatalog,Civil3D.Bridge.Execution.IApplicationContext,Autodesk.Mcp.Sdk.Dispatch.CancellationRegistry,Microsoft.Extensions.Logging.ILogger{Civil3D.Bridge.Execution.ToolDispatcher})">
+            <summary>Creates the dispatcher.</summary>
+            <param name="catalog">Tool catalog used to resolve tools and manifests.</param>
+            <param name="applicationContext">Application-context marshaler for Autodesk-touching tools.</param>
+            <param name="cancellations">Cancellation registry backing <c>$/cancel</c>.</param>
+            <param name="logger">Logger.</param>
+        </member>
+        <member name="M:Civil3D.Bridge.Execution.ToolDispatcher.Start">
+            <summary>Starts the worker loop. Idempotent and thread-safe; also started lazily on first execution.</summary>
+        </member>
+        <member name="M:Civil3D.Bridge.Execution.ToolDispatcher.ExecuteAsync(Autodesk.Mcp.Sdk.Tools.ToolInvocation,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Bridge.Execution.ToolDispatcher.StopAsync">
+            <summary>Cancels in-flight work, drains the queue and stops the worker. Idempotent and thread-safe.</summary>
+        </member>
+        <member name="M:Civil3D.Bridge.Execution.ToolDispatcher.DisposeAsync">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Bridge.Plugin.Civil3DBridgeApplication">
+            <summary>
+            Civil 3D plugin entry point (<c>IExtensionApplication</c>, loaded via NETLOAD or auto-load).
+            Builds the DI container, starts the tool dispatcher and the bridge host (pipe listener +
+            endpoint registration). On termination it requests a graceful shutdown, stops the dispatcher
+            and disposes the container.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Bridge.Plugin.Civil3DBridgeApplication.Initialize">
+            <summary>Called by Civil 3D after the assembly is loaded (application context).</summary>
+        </member>
+        <member name="M:Civil3D.Bridge.Plugin.Civil3DBridgeApplication.Terminate">
+            <summary>Called by Civil 3D during shutdown (application context).</summary>
+        </member>
+        <member name="T:Civil3D.Bridge.Plugin.FailureMessageBuilder">
+            <summary>
+            Renders bridge initialization failures for the alert dialog: a fixed header followed by
+            the exception chain (outer to inner), deduplicating repeated messages. The chain is capped
+            to keep the dialog readable, but the innermost exception (the root cause) is always shown.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Bridge.Plugin.FailureMessageBuilder.MaxDetailLines">
+            <summary>Maximum exception messages surfaced in the alert.</summary>
+        </member>
+        <member name="T:Civil3D.Bridge.Services.BridgeInfoProvider">
+            <summary>
+            Supplies the bridge identity and capabilities from <see cref="T:Civil3D.Bridge.Configuration.BridgeOptions"/>; implements
+            <see cref="T:Autodesk.Mcp.Sdk.Hosting.IEndpointInfoProvider"/> for the handshake, the endpoint registrar and the health tools.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Bridge.Services.BridgeInfoProvider.#ctor(Civil3D.Bridge.Configuration.BridgeOptions)">
+            <summary>Creates the provider.</summary>
+            <param name="options">The raw bridge configuration.</param>
+        </member>
+        <member name="M:Civil3D.Bridge.Services.BridgeInfoProvider.GetBridgeInformation">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Bridge.Services.BridgeInfoProvider.CreateEndpointDescriptor">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

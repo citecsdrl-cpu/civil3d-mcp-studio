@@ -1,0 +1,700 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Editing</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Editing.Commands.CreatePipeCommand">
+            <summary>Creates a straight (line) pipe in an existing pipe network (Phase 5C).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.IsReadOnly">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.RequiresConfirmation">
+            <summary>Whether this creation requires user confirmation (driven by bridge policy).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.Confirmation">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.NetworkName">
+            <summary>Name of the existing pipe network to add the pipe to.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.PartFamilyMatch">
+            <summary>Text matched against the network's pipe part family descriptions.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.Material">
+            <summary>
+            The bare pipe material (for example "HDPE"), when the caller supplied one; used as a
+            relaxed fallback when <see cref="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.PartFamilyMatch"/> (material + SDR + pressure class)
+            matches no family in the drawing's catalog.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.Sdr">
+            <summary>Standard Dimension Ratio (for example "17"), when the material is SDR-rated.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.PressureClassBar">
+            <summary>Nominal pressure class in bar (for example 10 for PN10), when the material is pressure-rated.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.DiameterMm">
+            <summary>Target nominal/inner diameter in millimeters.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.LengthMeters">
+            <summary>Horizontal run length in meters, used only for the confirmation message.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.StartEasting">
+            <summary>Start point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.StartNorthing">
+            <summary>Start point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.StartElevation">
+            <summary>Start and end point elevation (the pipe runs horizontally).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.EndEasting">
+            <summary>End point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.EndNorthing">
+            <summary>End point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeCommand.Description">
+            <summary>Optional free-text description to set on the created pipe.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Commands.CreatePipeCommandHandler">
+            <summary>
+            Handler for <see cref="T:Civil3D.Tools.Editing.Commands.CreatePipeCommand"/>. Orchestrates the write transaction lifecycle:
+            opens an undo unit, delegates to <see cref="T:Civil3D.Domain.Pipes.Services.ICreatePipeService"/> (which resolves the part and
+            performs the Autodesk creation inside the active write transaction), and commits the undo unit
+            on success or rolls it back on failure. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Commands.CreatePipeCommandHandler.#ctor(Civil3D.Domain.Pipes.Services.ICreatePipeService)">
+            <summary>Creates the handler bound to the create-pipe domain service.</summary>
+            <param name="service">The create-pipe domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Commands.CreatePipeCommandHandler.Handle(Civil3D.Tools.Editing.Commands.CreatePipeCommand,Civil3D.Domain.Commands.ICommandExecutionContext,Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand">
+            <summary>Creates a new pipe network (with parts list) in the active drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand.IsReadOnly">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand.Confirmation">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand.RequiresConfirmation">
+            <summary>Whether this creation requires user confirmation (driven by bridge policy).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand.NetworkName">
+            <summary>Name of the pipe network to create.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand.Description">
+            <summary>Optional free-text description to set on the network.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand.PartsListName">
+            <summary>Name of the parts list to use (created when it does not exist).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand.Materials">
+            <summary>Pipe materials whose part families are added to the parts list.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand.SizesMm">
+            <summary>Nominal inner diameters (millimetres) to add as sizes to the added families.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommandHandler">
+            <summary>
+            Handler for <see cref="T:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand"/>. Orchestrates the write transaction
+            lifecycle: opens an undo unit, delegates to <see cref="T:Civil3D.Domain.Pipes.Services.ICreatePipeNetworkService"/> (which
+            validates the name and performs the Autodesk creation inside the active write transaction),
+            and commits the undo unit on success or rolls it back on failure. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommandHandler.#ctor(Civil3D.Domain.Pipes.Services.ICreatePipeNetworkService)">
+            <summary>Creates the handler bound to the create-pipe-network domain service.</summary>
+            <param name="service">The create-pipe-network domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommandHandler.Handle(Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand,Civil3D.Domain.Commands.ICommandExecutionContext,Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Commands.DeletePipeCommand">
+            <summary>Deletes an existing pipe from its pipe network.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.DeletePipeCommand.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.DeletePipeCommand.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.DeletePipeCommand.IsReadOnly">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.DeletePipeCommand.Confirmation">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.DeletePipeCommand.RequiresConfirmation">
+            <summary>Whether this deletion requires user confirmation (driven by bridge policy).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.DeletePipeCommand.PipeId">
+            <summary>Stable numeric id of the pipe to delete.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Commands.DeletePipeCommandHandler">
+            <summary>
+            Handler for <see cref="T:Civil3D.Tools.Editing.Commands.DeletePipeCommand"/>. Orchestrates the write transaction lifecycle:
+            opens an undo unit, delegates to <see cref="T:Civil3D.Domain.Pipes.Services.IDeletePipeService"/> (which performs the
+            Autodesk deletion inside the active write transaction), and commits the undo unit on success
+            or rolls it back on failure. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Commands.DeletePipeCommandHandler.#ctor(Civil3D.Domain.Pipes.Services.IDeletePipeService)">
+            <summary>Creates the handler bound to the delete-pipe domain service.</summary>
+            <param name="service">The delete-pipe domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Commands.DeletePipeCommandHandler.Handle(Civil3D.Tools.Editing.Commands.DeletePipeCommand,Civil3D.Domain.Commands.ICommandExecutionContext,Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Commands.RenameCommandHandler`1">
+            <summary>
+            Generic handler for the rename commands. Orchestrates the write transaction lifecycle for the
+            rename: opens an undo unit, delegates to the discipline rename service (which validates and
+            performs the Autodesk rename inside the active write transaction), and commits the undo unit
+            on success or rolls it back on failure. Autodesk-free.
+            </summary>
+            <typeparam name="TCommand">The rename command (alignment or surface).</typeparam>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Commands.RenameCommandHandler`1.#ctor(System.Func{Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Int64,System.String,Civil3D.Domain.Commands.ICommandExecutionContext,Civil3D.Domain.Commands.RenameResult})">
+            <summary>Creates the handler bound to a discipline rename service.</summary>
+            <param name="rename">The discipline rename delegate (service call).</param>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Commands.RenameCommandHandler`1.Handle(`0,Civil3D.Domain.Commands.ICommandExecutionContext,Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Commands.RenameCommandBase">
+            <summary>
+            Common shape of the rename commands. Each discipline command contributes only its name and
+            the object id/new name payload; all pipeline concerns (permission, read-only, confirmation)
+            are shared here so the two commands cannot drift.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameCommandBase.Name">
+            <summary>The stable command name (overridden per discipline).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameCommandBase.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameCommandBase.IsReadOnly">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameCommandBase.RequiresConfirmation">
+            <summary>Whether this rename requires user confirmation (driven by bridge policy).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameCommandBase.Confirmation">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameCommandBase.ObjectType">
+            <summary>The discipline label used in confirmation text and events ("alignment", "surface").</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameCommandBase.ObjectId">
+            <summary>Stable numeric id of the object to rename.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameCommandBase.PreviousName">
+            <summary>The current name, captured by the tool so a no-op rename is reported clearly.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameCommandBase.NewName">
+            <summary>The new name.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Commands.RenameAlignmentCommand">
+            <summary>Renames an alignment (Phase 5B).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameAlignmentCommand.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameAlignmentCommand.ObjectType">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Commands.RenameSurfaceCommand">
+            <summary>Renames a surface (Phase 5B).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameSurfaceCommand.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.RenameSurfaceCommand.ObjectType">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Commands.UpdatePipeCommand">
+            <summary>Updates an existing pipe in a pipe network (elevation, length and/or diameter).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.UpdatePipeCommand.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.UpdatePipeCommand.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.UpdatePipeCommand.IsReadOnly">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.UpdatePipeCommand.Confirmation">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.UpdatePipeCommand.RequiresConfirmation">
+            <summary>Whether this update requires user confirmation (driven by bridge policy).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.UpdatePipeCommand.PipeId">
+            <summary>Stable numeric id of the pipe to update.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.UpdatePipeCommand.PipeName">
+            <summary>The pipe name, used only for the confirmation message.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.UpdatePipeCommand.ElevationMeters">
+            <summary>When set, both end elevations become this value.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.UpdatePipeCommand.LengthMeters">
+            <summary>When set, the pipe is rescaled to this horizontal length along its current bearing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Commands.UpdatePipeCommand.DiameterMm">
+            <summary>When set, the pipe is resized to the closest available inner diameter (mm).</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Commands.UpdatePipeCommandHandler">
+            <summary>
+            Handler for <see cref="T:Civil3D.Tools.Editing.Commands.UpdatePipeCommand"/>. Orchestrates the write transaction lifecycle:
+            opens an undo unit, delegates to <see cref="T:Civil3D.Domain.Pipes.Services.IUpdatePipeService"/> (which performs the
+            Autodesk update inside the active write transaction), and commits the undo unit on success or
+            rolls it back on failure. Autodesk-free.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Commands.UpdatePipeCommandHandler.#ctor(Civil3D.Domain.Pipes.Services.IUpdatePipeService)">
+            <summary>Creates the handler bound to the update-pipe domain service.</summary>
+            <param name="service">The update-pipe domain service.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Commands.UpdatePipeCommandHandler.Handle(Civil3D.Tools.Editing.Commands.UpdatePipeCommand,Civil3D.Domain.Commands.ICommandExecutionContext,Civil3D.Domain.Commands.Transactions.IWriteTransaction,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Dtos.CreatePipeNetworkRequest">
+            <summary>
+            Input of <c>create_pipe_network</c>: the network name, an optional description, an optional
+            parts-list name, and the pipe materials whose part families are added to the parts list from
+            the installed Civil 3D pipe catalog.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeNetworkRequest.Name">
+            <summary>Name of the pipe network to create. Must not already exist in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeNetworkRequest.Description">
+            <summary>Optional free-text description to set on the network.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeNetworkRequest.PartsListName">
+            <summary>
+            Name of the parts list to use (created when it does not exist); when omitted, a parts list
+            derived from the network name is created.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeNetworkRequest.Materials">
+            <summary>
+            Pipe materials whose part families are added to the parts list (for example "HDPE", "PVC",
+            "Concrete", "Ductile Iron"). Defaults to the common gravity-pipe materials when omitted.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeNetworkRequest.SizesMm">
+            <summary>
+            Nominal inner diameters (millimetres) to add as sizes to every added pipe part family (for
+            example [200] adds a 200 mm size), so a later <c>create_pipe</c> can snap to that diameter.
+            When omitted, the common gravity-pipe range 100–300 mm is added.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Dtos.CreatePipeRequest">
+            <summary>
+            Input of <c>create_pipe</c>: the target network, the criteria used to resolve the pipe part
+            (material/SDR/pressure class, or an explicit part family match), the target diameter, and the
+            horizontal placement (start point, length and direction).
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.NetworkName">
+            <summary>Name of the existing pipe network to add the pipe to.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.Material">
+            <summary>Pipe material (for example "HDPE", "PVC", "Concrete").</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.Sdr">
+            <summary>Standard Dimension Ratio, when the material is rated by SDR (for example "17").</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.PressureClassBar">
+            <summary>Nominal pressure rating in bar, when the material is pressure-rated (for example 10 for PN10).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.PartFamilyMatch">
+            <summary>
+            Overrides the automatic <c>Material</c>/<c>Sdr</c>/<c>PressureClassBar</c>-derived search
+            text with an explicit match against the network's pipe part family descriptions.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.DiameterMm">
+            <summary>Target nominal/inner diameter in millimeters; snapped to the closest available size.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.LengthMeters">
+            <summary>Horizontal run length in meters.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.DirectionDegrees">
+            <summary>Plan direction in degrees, measured counter-clockwise from the +Easting axis. Defaults to 0.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.StartEasting">
+            <summary>Start point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.StartNorthing">
+            <summary>Start point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.StartElevation">
+            <summary>Start point elevation. The pipe runs horizontally, so the end point shares this elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.Description">
+            <summary>Optional free-text description to set on the created pipe.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Dtos.DeletePipeRequest">
+            <summary>
+            Input of <c>delete_pipe</c>: the stable numeric id of the pipe to remove from its network.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.DeletePipeRequest.PipeId">
+            <summary>
+            Stable numeric id of the pipe to delete, as returned by <c>create_pipe</c> or
+            <c>list_pipe_networks</c>.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Dtos.RenameAlignmentRequest">
+            <summary>Input of <c>rename_alignment</c>: the alignment's stable numeric id and the new name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.RenameAlignmentRequest.ObjectId">
+            <summary>Stable numeric id of the alignment to rename.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.RenameAlignmentRequest.NewName">
+            <summary>The new alignment name.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Dtos.RenameSurfaceRequest">
+            <summary>Input of <c>rename_surface</c>: the surface's stable numeric id and the new name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.RenameSurfaceRequest.ObjectId">
+            <summary>Stable numeric id of the surface to rename.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.RenameSurfaceRequest.NewName">
+            <summary>The new surface name.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Dtos.UpdatePipeRequest">
+            <summary>
+            Input of <c>update_pipe</c>: the stable pipe id plus the optional changes to apply (elevation
+            of both ends, horizontal length along the pipe's current bearing, inner diameter). At least
+            one change must be provided; omitted changes keep the pipe's current value.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.UpdatePipeRequest.PipeId">
+            <summary>
+            Stable numeric id of the pipe to update, as returned by <c>create_pipe</c> or
+            <c>list_pipe_networks</c>.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.UpdatePipeRequest.ElevationMeters">
+            <summary>
+            When set, both the start and end elevation are set to this value (the pipe runs
+            horizontally at the new elevation).
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.UpdatePipeRequest.LengthMeters">
+            <summary>
+            When set, the end point is moved along the pipe's current horizontal bearing so the
+            center-to-center length becomes this value; the start point stays fixed and the end
+            elevation is preserved.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Editing.Dtos.UpdatePipeRequest.DiameterMm">
+            <summary>
+            When set, the pipe is resized to the available part size closest to this nominal inner
+            diameter (millimetres).
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Tools.CreatePipeNetworkTool">
+            <summary>
+            Tool <c>create_pipe_network</c>: creates a new gravity pipe network in the current drawing,
+            creating (or reusing) the parts list and adding the requested pipe material families from the
+            installed Civil 3D pipe catalog, through the full command pipeline (validation → confirmation
+            → write transaction → commit/rollback → domain events → protocol response). Run this before
+            <c>create_pipe</c> when the drawing has no pipe networks. Fails with E_VALIDATION_FAILED when
+            the network name is missing or already exists.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.CreatePipeNetworkTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Commands.ICommandDispatcher,Civil3D.Tools.Commands.IConfirmationGate,Civil3D.Domain.Commands.IUndoContext,System.Boolean)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The command dispatcher (full pipeline).</param>
+            <param name="confirmations">Confirmation gate; defaults to deny.</param>
+            <param name="undo">Undo context; defaults to no-op.</param>
+            <param name="requireConfirmation">When true, the creation requires explicit confirmation.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.CreatePipeNetworkTool.CreateCommand(Civil3D.Tools.Editing.Dtos.CreatePipeNetworkRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.CreatePipeNetworkTool.MapResult(Civil3D.Domain.Pipes.Dtos.CreatePipeNetworkResult)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Tools.CreatePipeTool">
+            <summary>
+            Tool <c>create_pipe</c>: creates a straight pipe in an existing pipe network through the full
+            command pipeline (validation → confirmation → write transaction → commit/rollback → domain
+            events → protocol response). Inherits <see cref="T:Civil3D.Tools.Commands.CommandToolBase`4"/>
+            so no orchestration is duplicated.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.CreatePipeTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Commands.ICommandDispatcher,Civil3D.Tools.Commands.IConfirmationGate,Civil3D.Domain.Commands.IUndoContext,System.Boolean)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The command dispatcher (full pipeline).</param>
+            <param name="confirmations">Confirmation gate; defaults to deny.</param>
+            <param name="undo">Undo context; defaults to no-op.</param>
+            <param name="requireConfirmation">When true, the creation requires explicit confirmation.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.CreatePipeTool.CreateCommand(Civil3D.Tools.Editing.Dtos.CreatePipeRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.CreatePipeTool.MapResult(Civil3D.Domain.Pipes.Dtos.CreatePipeResult)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.CreatePipeTool.BuildDefaultPartFamilyMatch(Civil3D.Tools.Editing.Dtos.CreatePipeRequest)">
+            <summary>
+            Builds the default part family search text from the discrete material/SDR/pressure-class
+            fields (for example "HDPE" + "17" + 10 → "HDPE SDR17 PN10"), used when the caller does not
+            supply an explicit <see cref="P:Civil3D.Tools.Editing.Dtos.CreatePipeRequest.PartFamilyMatch"/>.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Tools.DeletePipeTool">
+            <summary>
+            Tool <c>delete_pipe</c>: removes an existing pipe from its pipe network by its stable numeric
+            id through the full command pipeline (validation → confirmation → write transaction →
+            commit/rollback → domain events → protocol response), then best-effort saves the drawing so
+            the deletion persists. Fails with E_OBJECT_NOT_FOUND when the pipe id does not exist and
+            E_VALIDATION_FAILED when the id is not positive.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.DeletePipeTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Commands.ICommandDispatcher,Civil3D.Tools.Abstractions.ISaveDrawingService,Civil3D.Tools.Commands.IConfirmationGate,Civil3D.Domain.Commands.IUndoContext,System.Boolean)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The command dispatcher (full pipeline).</param>
+            <param name="save">Drawing save service; when provided, the drawing is saved after a successful deletion.</param>
+            <param name="confirmations">Confirmation gate; defaults to deny.</param>
+            <param name="undo">Undo context; defaults to no-op.</param>
+            <param name="requireConfirmation">When true, the deletion requires explicit confirmation.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.DeletePipeTool.CreateCommand(Civil3D.Tools.Editing.Dtos.DeletePipeRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.DeletePipeTool.MapResult(Civil3D.Domain.Pipes.Dtos.DeletePipeResult)">
+            <inheritdoc />
+            <remarks>
+            Runs after the command pipeline committed, so the saved state includes the deletion. The
+            save is best-effort: a failed save never fails a successful delete.
+            </remarks>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Tools.RenameAlignmentTool">
+            <summary>
+            Tool <c>rename_alignment</c>: renames an alignment through the full command pipeline
+            (validation → confirmation → write transaction → commit/rollback → domain events → protocol
+            response). Inherits <see cref="T:Civil3D.Tools.Commands.CommandToolBase`4"/> so no orchestration
+            is duplicated.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.RenameAlignmentTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Commands.ICommandDispatcher,Civil3D.Domain.Alignments.Services.IAlignmentService,Civil3D.Tools.Commands.IConfirmationGate,Civil3D.Domain.Commands.IUndoContext,System.Boolean)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The command dispatcher (full pipeline).</param>
+            <param name="alignments">The alignment domain service (used to capture the current name).</param>
+            <param name="confirmations">Confirmation gate; defaults to deny.</param>
+            <param name="undo">Undo context; defaults to no-op.</param>
+            <param name="requireConfirmation">When true, the rename requires explicit confirmation.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.RenameAlignmentTool.CreateCommand(Civil3D.Tools.Editing.Dtos.RenameAlignmentRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.RenameAlignmentTool.MapResult(Civil3D.Domain.Commands.RenameResult)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Tools.RenameSurfaceTool">
+            <summary>
+            Tool <c>rename_surface</c>: renames a surface through the full command pipeline
+            (validation → confirmation → write transaction → commit/rollback → domain events → protocol
+            response). Inherits <see cref="T:Civil3D.Tools.Commands.CommandToolBase`4"/> so no orchestration
+            is duplicated.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.RenameSurfaceTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Commands.ICommandDispatcher,Civil3D.Domain.Surfaces.Services.ISurfaceService,Civil3D.Tools.Commands.IConfirmationGate,Civil3D.Domain.Commands.IUndoContext,System.Boolean)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The command dispatcher (full pipeline).</param>
+            <param name="surfaces">The surface domain service (used to capture the current name).</param>
+            <param name="confirmations">Confirmation gate; defaults to deny.</param>
+            <param name="undo">Undo context; defaults to no-op.</param>
+            <param name="requireConfirmation">When true, the rename requires explicit confirmation.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.RenameSurfaceTool.CreateCommand(Civil3D.Tools.Editing.Dtos.RenameSurfaceRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.RenameSurfaceTool.MapResult(Civil3D.Domain.Commands.RenameResult)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Tools.UpdatePipeTool">
+            <summary>
+            Tool <c>update_pipe</c>: updates an existing pipe in a pipe network (elevation of both ends,
+            horizontal length along the pipe's current bearing, and/or inner diameter) through the full
+            command pipeline (validation → confirmation → write transaction → commit/rollback → domain
+            events → protocol response). At least one change must be provided; omitted changes keep the
+            pipe's current value. Fails with E_OBJECT_NOT_FOUND when the pipe id does not exist,
+            E_VALIDATION_FAILED when no change is requested, and E_TRANSACTION_FAILED when Civil 3D
+            rejects the change (for example pipe rules).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.UpdatePipeTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Commands.ICommandDispatcher,Civil3D.Tools.Commands.IConfirmationGate,Civil3D.Domain.Commands.IUndoContext,System.Boolean)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The command dispatcher (full pipeline).</param>
+            <param name="confirmations">Confirmation gate; defaults to deny.</param>
+            <param name="undo">Undo context; defaults to no-op.</param>
+            <param name="requireConfirmation">When true, the update requires explicit confirmation.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.UpdatePipeTool.CreateCommand(Civil3D.Tools.Editing.Dtos.UpdatePipeRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Tools.UpdatePipeTool.MapResult(Civil3D.Domain.Pipes.Dtos.UpdatePipeResult)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Validators.CreatePipeCommandValidator">
+            <summary>
+            Structural rules for <see cref="T:Civil3D.Tools.Editing.Commands.CreatePipeCommand"/>, checked before any transaction: the
+            network and part family match must be present, the diameter and horizontal length must be
+            positive, and the pipe must actually be horizontal (equal start/end elevation). Existence of
+            the network and resolution of the part family are enforced later, inside the write
+            transaction, by the create-pipe service and repository.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Validators.CreatePipeCommandValidator.Validate(Civil3D.Tools.Editing.Commands.CreatePipeCommand)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Validators.CreatePipeNetworkCommandValidator">
+            <summary>
+            Structural rules for <see cref="T:Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand"/>, checked before any transaction:
+            the network name must be present and each requested material must be non-blank. Uniqueness of
+            the network name and catalog resolution of the materials are enforced later, inside the write
+            transaction, by the create-pipe-network service and repository.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Validators.CreatePipeNetworkCommandValidator.Validate(Civil3D.Tools.Editing.Commands.CreatePipeNetworkCommand)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Validators.DeletePipeCommandValidator">
+            <summary>
+            Structural rules for <see cref="T:Civil3D.Tools.Editing.Commands.DeletePipeCommand"/>, checked before any transaction: the
+            pipe id must be positive. Existence of the pipe and acceptance of the deletion by Civil 3D
+            are enforced later, inside the write transaction, by the delete-pipe service and repository.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Validators.DeletePipeCommandValidator.Validate(Civil3D.Tools.Editing.Commands.DeletePipeCommand)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Validators.NameRules">
+            <summary>
+            Shared structural rules for Civil 3D object names, used by every rename validator so the
+            disciplines cannot drift. All checks are pure string validation; existence and uniqueness are
+            enforced by the rename service inside the write transaction.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.Editing.Validators.NameRules.MaxLength">
+            <summary>Maximum length of an object name.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Validators.NameRules.AllowedCharacters">
+            <remarks>
+            Pattern:<br/>
+            <code>^[\\w ._()\\-']+$</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match if at the beginning of the string.<br/>
+            ○ Match a character in the set [ '-)\-._\w] atomically at least once.<br/>
+            ○ Match if at the end of the string or if before an ending newline.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Validators.NameRules.Validate(System.String,System.String)">
+            <summary>Validates the structural rules of a proposed name.</summary>
+            <param name="field">The property name reported on failure (for example "NewName").</param>
+            <param name="newName">The proposed name.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Validators.RenameAlignmentCommandValidator">
+            <summary>Validates <see cref="T:Civil3D.Tools.Editing.Commands.RenameAlignmentCommand"/> names before execution.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Validators.RenameAlignmentCommandValidator.Validate(Civil3D.Tools.Editing.Commands.RenameAlignmentCommand)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Validators.RenameSurfaceCommandValidator">
+            <summary>Validates <see cref="T:Civil3D.Tools.Editing.Commands.RenameSurfaceCommand"/> names before execution.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Validators.RenameSurfaceCommandValidator.Validate(Civil3D.Tools.Editing.Commands.RenameSurfaceCommand)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Editing.Validators.UpdatePipeCommandValidator">
+            <summary>
+            Structural rules for <see cref="T:Civil3D.Tools.Editing.Commands.UpdatePipeCommand"/>, checked before any transaction: the
+            pipe id must be positive and at least one change must be requested, with every requested
+            change finite and strictly positive. Existence of the pipe and acceptance of the changes by
+            Civil 3D are enforced later, inside the write transaction, by the update-pipe service and
+            repository.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Editing.Validators.UpdatePipeCommandValidator.Validate(Civil3D.Tools.Editing.Commands.UpdatePipeCommand)">
+            <inheritdoc />
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.AllowedCharacters_0">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the AllowedCharacters method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.AllowedCharacters_0.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AllowedCharacters_0.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.AllowedCharacters_0.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AllowedCharacters_0.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.AllowedCharacters_0.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AllowedCharacters_0.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AllowedCharacters_0.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.AllowedCharacters_0.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Utilities">
+            <summary>Helper methods used by generated <see cref="T:System.Text.RegularExpressions.Regex"/>-derived implementations.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout">
+            <summary>Default timeout value set in <see cref="T:System.AppContext"/>, or <see cref="F:System.Text.RegularExpressions.Regex.InfiniteMatchTimeout"/> if none was set.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_hasTimeout">
+            <summary>Whether <see cref="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout"/> is non-infinite.</summary>
+        </member>
+    </members>
+</doc>

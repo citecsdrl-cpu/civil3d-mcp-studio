@@ -1,0 +1,416 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Corridor</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Corridor.Analysis.CorridorAnalysisResult">
+            <summary>
+            The analyzer output: the overall verdict, per-corridor summaries, aggregate statistics,
+            health issues and recommendations. Immutable; produced by
+            <see cref="M:Civil3D.Tools.Corridor.Analysis.CorridorAnalyzer.Analyze(System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Corridors.Dtos.CorridorInfo},Civil3D.Tools.Corridor.Analysis.CorridorOptions,System.Boolean)"/> and <see cref="M:Civil3D.Tools.Corridor.Analysis.CorridorAnalyzer.BuildRecommendations(System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Corridors.Dtos.CorridorInfo},Civil3D.Tools.Corridor.Analysis.CorridorOptions)"/>.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Analysis.CorridorAnalysisResult.Verdict">
+            <summary>The overall verdict, for example <c>Healthy</c> or <c>Attention Required</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Analysis.CorridorAnalysisResult.Corridors">
+            <summary>Every analyzed corridor with its metrics and health status.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Analysis.CorridorAnalysisResult.Statistics">
+            <summary>Aggregate statistics; null when disabled.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Analysis.CorridorAnalysisResult.Issues">
+            <summary>Per-corridor health issues, ordered by severity.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Analysis.CorridorAnalysisResult.Recommendations">
+            <summary>Recommendations; empty when disabled.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Analysis.CorridorAnalyzer">
+            <summary>
+            Pure, Autodesk-free analysis engine for the corridor analysis report. Analyzes
+            <see cref="T:Civil3D.Domain.Corridors.Dtos.CorridorInfo"/> snapshots using only the metrics the domain layer exposes (name,
+            description, style ids, primary alignment id, baseline count, corridor-surface count) and
+            produces per-corridor summaries with health status, aggregate statistics, health issues and
+            recommendations. Region counts, assembly usage, target mappings, rebuild status, corridor
+            length, surface-generation status and frequency settings are not exposed by the current
+            DTOs and are therefore omitted rather than invented. The class holds no state; every method
+            is static, so it is trivially testable.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Analysis.CorridorAnalyzer.Analyze(System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Corridors.Dtos.CorridorInfo},Civil3D.Tools.Corridor.Analysis.CorridorOptions,System.Boolean)">
+            <summary>Analyzes the corridors and produces the summaries, issues and statistics.</summary>
+            <param name="corridors">The corridors to analyze (already filtered to the requested scope).</param>
+            <param name="options">The thresholds to apply; defaults when omitted.</param>
+            <param name="includeStatistics">When true, derive the aggregate statistics.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Analysis.CorridorAnalyzer.BuildRecommendations(System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Corridors.Dtos.CorridorInfo},Civil3D.Tools.Corridor.Analysis.CorridorOptions)">
+            <summary>
+            Builds the recommendations from the available metrics. This is a separate stage so the
+            workflow can publish distinct progress milestones; the engine stays pure.
+            </summary>
+            <param name="corridors">The analyzed corridors.</param>
+            <param name="options">The thresholds to apply; defaults when omitted.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Analysis.CorridorOptions">
+            <summary>
+            Thresholds the corridor analyzer uses to decide health verdicts and which recommendations to
+            emit. Defaults apply when the caller supplies none.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Analysis.CorridorOptions.Default">
+            <summary>The default threshold set.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Analysis.CorridorOptions.LargeComplexityBaselineThreshold">
+            <summary>A corridor with at least this many baselines is flagged as highly complex.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Analysis.CorridorOptions.LargeComplexitySurfaceThreshold">
+            <summary>A corridor with at least this many corridor surfaces is flagged as highly complex.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Dtos.CorridorAnalysisReport">
+            <summary>
+            The <c>corridor_analysis_report</c> result: a structured, read-only summary and health
+            analysis of one or all corridors. Combines an overall verdict, per-corridor summaries,
+            aggregate statistics, health issues and recommendations. Immutable and Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorAnalysisReport.Verdict">
+            <summary>An overall verdict, for example <c>Healthy</c> or <c>Attention Required</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorAnalysisReport.Corridors">
+            <summary>Every analyzed corridor with its metrics and health status.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorAnalysisReport.Statistics">
+            <summary>Aggregate statistics; null when disabled.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorAnalysisReport.Issues">
+            <summary>Per-corridor health issues, ordered by severity.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorAnalysisReport.Recommendations">
+            <summary>Recommendations; empty when disabled.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorAnalysisReport.Execution">
+            <summary>Timing and step accounting for the workflow run.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Dtos.CorridorAnalysisRequest">
+            <summary>
+            Input for <c>corridor_analysis_report</c>: analyze one corridor by id, or all corridors when
+            <c>CorridorId</c> is omitted. Both optional toggles default to <see langword="true"/> so the
+            full report is produced unless the caller opts out.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorAnalysisRequest.CorridorId">
+            <summary>The corridor to analyze; null (default) analyzes every corridor.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorAnalysisRequest.IncludeStatistics">
+            <summary>When true (default), the report includes the aggregate statistics section.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorAnalysisRequest.IncludeRecommendations">
+            <summary>When true (default), the report includes the recommendation section.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Dtos.CorridorIssue">
+            <summary>
+            A single health finding about one corridor, derived strictly from the exposed domain metrics.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorIssue.CorridorId">
+            <summary>The corridor the issue belongs to.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorIssue.CorridorName">
+            <summary>The corridor name, for readable reports.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorIssue.Code">
+            <summary>A stable machine-readable code, for example <c>noBaselines</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorIssue.Title">
+            <summary>A concise title.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorIssue.Description">
+            <summary>A description of the finding.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorIssue.Severity">
+            <summary>How important the finding is.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Dtos.CorridorRecommendation">
+            <summary>
+            A recommendation derived purely from available corridor metrics, for example to review
+            corridors without generated surfaces. <c>RelatedCorridor</c> is null for drawing-level
+            recommendations.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorRecommendation.Title">
+            <summary>A concise title.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorRecommendation.Description">
+            <summary>Why the recommendation was produced.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorRecommendation.Severity">
+            <summary>How important the recommendation is.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorRecommendation.SuggestedAction">
+            <summary>The action to take.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorRecommendation.RelatedCorridor">
+            <summary>The corridor the recommendation relates to, when applicable.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Dtos.CorridorSeverity">
+            <summary>
+            Severity of a corridor finding, ordered from benign observation to blocking problem. Used on
+            both issues and recommendations so callers can prioritise review.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.Corridor.Dtos.CorridorSeverity.Information">
+            <summary>Informational observation; no action required.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Corridor.Dtos.CorridorSeverity.Warning">
+            <summary>Potential data-quality issue worth reviewing.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Corridor.Dtos.CorridorSeverity.Error">
+            <summary>Definite problem that should be resolved.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Corridor.Dtos.CorridorSeverity.Critical">
+            <summary>Problem likely to affect downstream production use.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Dtos.CorridorStatistics">
+            <summary>
+            Aggregate statistics over the analyzed corridor set. Produced only when statistics are
+            enabled; all values derive from the exposed <see cref="T:Civil3D.Tools.Corridor.Dtos.CorridorSummary"/> metrics.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorStatistics.CorridorCount">
+            <summary>The number of corridors analyzed.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorStatistics.TotalBaselineCount">
+            <summary>The total number of baselines across all corridors.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorStatistics.TotalCorridorSurfaceCount">
+            <summary>The total number of corridor surfaces across all corridors.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorStatistics.CorridorsWithBaselines">
+            <summary>The number of corridors with at least one baseline.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorStatistics.CorridorsWithoutBaselines">
+            <summary>The number of corridors without any baseline.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorStatistics.CorridorsWithSurfaces">
+            <summary>The number of corridors with at least one corridor surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorStatistics.CorridorsWithoutSurfaces">
+            <summary>The number of corridors without any corridor surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorStatistics.AverageBaselinesPerCorridor">
+            <summary>Average baselines per corridor; 0 when there are no corridors.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Dtos.CorridorSummary">
+            <summary>
+            One analyzed corridor: its identity and every metric the domain layer exposes (baseline and
+            corridor-surface counts, primary alignment id, style ids) plus a short health status.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorSummary.Id">
+            <summary>The corridor id.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorSummary.Name">
+            <summary>The corridor name.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorSummary.Description">
+            <summary>The corridor description, or <see langword="null"/> when empty.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorSummary.AlignmentId">
+            <summary>The id of the primary baseline alignment, or <see langword="null"/>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorSummary.StyleId">
+            <summary>The id of the corridor style, or <see langword="null"/>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorSummary.CodeSetStyleId">
+            <summary>The id of the code set style, or <see langword="null"/>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorSummary.BaselineCount">
+            <summary>Number of baselines in the corridor.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorSummary.CorridorSurfaceCount">
+            <summary>Number of corridor surfaces built on the corridor.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.CorridorSummary.Status">
+            <summary>A short health status, for example <c>Healthy</c> or <c>No Baselines</c>.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Dtos.WorkflowExecutionSummary">
+            <summary>
+            Timing and step accounting for the workflow run that produced the report.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.WorkflowExecutionSummary.WorkflowName">
+            <summary>The workflow name, <c>corridor.analysis.report</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.WorkflowExecutionSummary.StartedAtUtc">
+            <summary>UTC timestamp when the workflow started.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.WorkflowExecutionSummary.FinishedAtUtc">
+            <summary>UTC timestamp when the report was generated.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.WorkflowExecutionSummary.Elapsed">
+            <summary>Total execution duration.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.WorkflowExecutionSummary.TotalSteps">
+            <summary>The total number of workflow steps.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Dtos.WorkflowExecutionSummary.CompletedSteps">
+            <summary>The number of steps that completed.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Tools.CorridorAnalysisReportTool">
+            <summary>
+            Tool <c>corridor_analysis_report</c>: analyzes one corridor by id, or every corridor when no
+            id is supplied, and produces a structured, read-only summary and health analysis — per-
+            corridor metrics (baselines, corridor surfaces, style ids), aggregate statistics, health
+            issues and recommendations — derived strictly from the domain layer's exposed corridor data.
+            Runs through the workflow framework with progress reporting, cancellation and structured
+            logging. Fails with <c>E_NO_ACTIVE_DOCUMENT</c> when no drawing is open and
+            <c>E_OBJECT_NOT_FOUND</c> when the supplied id does not exist.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Tools.CorridorAnalysisReportTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Workflows.IWorkflowDispatcher,System.IServiceProvider)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The workflow dispatcher (validation, permission, timeout, progress, events).</param>
+            <param name="services">The container exposed to workflow steps via the context.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Tools.CorridorAnalysisReportTool.CreateWorkflow(Civil3D.Tools.Corridor.Dtos.CorridorAnalysisRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Tools.CorridorAnalysisReportTool.MapResult(Civil3D.Domain.Workflows.WorkflowResult{Civil3D.Tools.Corridor.Dtos.CorridorAnalysisReport})">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Workflow.CorridorAnalysisWorkflow">
+            <summary>
+            The <c>corridor_analysis_report</c> workflow: validates the request, loads one corridor (or
+            all corridors) exactly once through the read-only corridor service, analyzes the
+            <see cref="T:Civil3D.Domain.Corridors.Dtos.CorridorInfo"/> snapshots with the pure <see cref="T:Civil3D.Tools.Corridor.Analysis.CorridorAnalyzer"/> (never the
+            Civil 3D APIs directly), generates recommendations and composes the health report.
+            Read-only end to end. Steps resolve their dependencies from the workflow context; the tool
+            creates a fresh workflow instance per invocation.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.CorridorAnalysisWorkflow.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.CorridorAnalysisWorkflow.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.CorridorAnalysisWorkflow.Timeout">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.CorridorAnalysisWorkflow.Steps">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.CorridorAnalysisWorkflow.State">
+            <summary>The per-execution shared state written by the steps.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.CorridorAnalysisWorkflow.#ctor(Civil3D.Tools.Corridor.Dtos.CorridorAnalysisRequest)">
+            <summary>Creates the workflow with its steps and shared state.</summary>
+            <param name="request">The validated corridor-analysis request.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Workflow.CorridorAnalysisWorkflowHandler">
+            <summary>
+            Runs the corridor-analysis workflow. The base class executes the ordered steps (which load,
+            analyze, recommend and compose the report); this handler only returns the report the steps
+            produced.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.CorridorAnalysisWorkflowHandler.ProduceResultAsync(Civil3D.Tools.Corridor.Workflow.CorridorAnalysisWorkflow,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Workflow.CorridorWorkflowState">
+            <summary>
+            Mutable working state shared between the steps of one corridor-analysis workflow execution.
+            A fresh instance is created with every workflow; it is never reused across runs, so the
+            mutable collection is safe. Steps write materialized DTOs here; the report step composes them.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.CorridorWorkflowState.Request">
+            <summary>The request driving this execution.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.CorridorWorkflowState.Corridors">
+            <summary>The corridors to analyze, loaded exactly once by the load step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.CorridorWorkflowState.Analysis">
+            <summary>The analyzer output from the analysis and recommendation steps.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.CorridorWorkflowState.Report">
+            <summary>The composed report; produced by the report step.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Workflow.ValidateInputStep">
+            <summary>
+            The five stages of the corridor-analysis workflow. Steps resolve their domain services from
+            the workflow context (never Autodesk APIs), report progress and honour cancellation between
+            reads. The dispatcher's completion milestone is the sixth spec stage, "Complete".
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.ValidateInputStep.#ctor(Civil3D.Tools.Corridor.Dtos.CorridorAnalysisRequest)">
+            <summary>
+            The five stages of the corridor-analysis workflow. Steps resolve their domain services from
+            the workflow context (never Autodesk APIs), report progress and honour cancellation between
+            reads. The dispatcher's completion milestone is the sixth spec stage, "Complete".
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.ValidateInputStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.ValidateInputStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Workflow.LoadCorridorDataStep">
+            <summary>
+            Loads the corridors to analyze exactly once through the read-only corridor service: the
+            requested corridor when an id is supplied, otherwise every corridor in the drawing.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.LoadCorridorDataStep.#ctor(Civil3D.Tools.Corridor.Workflow.CorridorWorkflowState)">
+            <summary>
+            Loads the corridors to analyze exactly once through the read-only corridor service: the
+            requested corridor when an id is supplied, otherwise every corridor in the drawing.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.LoadCorridorDataStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.LoadCorridorDataStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Workflow.AnalyzeCorridorsStep">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.Corridor.Analysis.CorridorAnalyzer"/> over the loaded corridors.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.AnalyzeCorridorsStep.#ctor(Civil3D.Tools.Corridor.Workflow.CorridorWorkflowState)">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.Corridor.Analysis.CorridorAnalyzer"/> over the loaded corridors.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.AnalyzeCorridorsStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.AnalyzeCorridorsStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Workflow.GenerateRecommendationsStep">
+            <summary>Builds the recommendations from the available metrics when enabled.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.GenerateRecommendationsStep.#ctor(Civil3D.Tools.Corridor.Workflow.CorridorWorkflowState)">
+            <summary>Builds the recommendations from the available metrics when enabled.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.GenerateRecommendationsStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.GenerateRecommendationsStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Corridor.Workflow.GenerateReportStep">
+            <summary>Composes the final report from the analysis output and execution summary.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.GenerateReportStep.#ctor(Civil3D.Tools.Corridor.Workflow.CorridorWorkflowState,System.Int32)">
+            <summary>Composes the final report from the analysis output and execution summary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Corridor.Workflow.GenerateReportStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Corridor.Workflow.GenerateReportStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

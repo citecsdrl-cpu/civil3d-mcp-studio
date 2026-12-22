@@ -1,0 +1,508 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.CutFill</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.CutFill.Abstractions.Civil3DCutFillCalculator">
+             <summary>
+             Production implementation of <see cref="T:Civil3D.Tools.CutFill.Abstractions.ICutFillCalculator"/> for the Civil 3D host.
+            
+             The Civil 3D managed API exposes volume data only through volume surfaces
+             (<c>TinVolumeSurface</c>/<c>GridVolumeSurface</c>), which must be created inside a document
+             write transaction and added to the drawing database before their statistics become readable.
+             That is a drawing modification, which the read-only workflow must not perform, and the
+             current domain layer exposes no read-only volume path. Per the platform availability rule,
+             this limitation is isolated here: the calculator returns a structured
+             <see cref="F:Civil3D.Tools.CutFill.Abstractions.CutFillStatus.NotSupported"/> result with the reason, instead of inventing API
+             behavior. A future phase can replace this class with a real engine behind the same
+             <see cref="T:Civil3D.Tools.CutFill.Abstractions.ICutFillCalculator"/> contract — the workflow and tools do not change.
+             </summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Abstractions.Civil3DCutFillCalculator.#ctor(Microsoft.Extensions.Logging.ILogger{Civil3D.Tools.CutFill.Abstractions.Civil3DCutFillCalculator})">
+            <summary>Creates the calculator.</summary>
+            <param name="logger">Used to record the not-supported decision.</param>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Abstractions.Civil3DCutFillCalculator.Calculate(Civil3D.Tools.CutFill.Abstractions.CutFillCalculationData)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationData">
+            <summary>
+            Immutable snapshot a <see cref="T:Civil3D.Tools.CutFill.Abstractions.ICutFillCalculator"/> consumes: the two loaded surfaces plus
+            the analysis thresholds. Produced by the workflow's preparation step; Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationData.ExistingSurface">
+            <summary>The existing ground (reference) surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationData.ProposedSurface">
+            <summary>The proposed (design) surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationData.Options">
+            <summary>The thresholds the analyzer applies; defaults when omitted.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationResult">
+            <summary>
+            The raw output of a volume calculation. A <see cref="F:Civil3D.Tools.CutFill.Abstractions.CutFillStatus.NotSupported"/> result
+            carries <c>NotSupportedReason</c> and zero volumes rather than invented numbers. Volumes are
+            positive magnitudes; <c>NetVolume</c> is signed (positive = net cut / export, negative =
+            net fill / import). Immutable.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationResult.Status">
+            <summary>Whether volumes were computed.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationResult.NotSupportedReason">
+            <summary>Why volumes could not be computed; null when computed.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationResult.CutVolume">
+            <summary>The cut (excavation) volume in cubic drawing units; ≥ 0.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationResult.FillVolume">
+            <summary>The fill (embankment) volume in cubic drawing units; ≥ 0.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationResult.NetVolume">
+            <summary>The signed net volume (cut − fill); positive = net cut.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationResult.SurfaceAreaUsed">
+            <summary>The surface area used for the calculation, in square drawing units.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Abstractions.CutFillStatus">
+            <summary>
+            Whether the calculator produced volumes or reported that no reliable volume path exists.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.CutFill.Abstractions.CutFillStatus.Computed">
+            <summary>Volumes were computed successfully.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.CutFill.Abstractions.CutFillStatus.NotSupported">
+            <summary>
+            The underlying API does not expose a reliable read-only volume path; the result carries a
+            structured reason instead of invented numbers.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Abstractions.ICutFillCalculator">
+            <summary>
+            Abstraction over the earthwork volume engine. The workflow depends only on this contract;
+            the Autodesk-backed production implementation (<see cref="T:Civil3D.Tools.CutFill.Abstractions.Civil3DCutFillCalculator"/>) and
+            any test double or future engine implement it. Implementations must never throw for
+            unavailable APIs — they return a structured <see cref="T:Civil3D.Tools.CutFill.Abstractions.CutFillCalculationResult"/> with
+            <see cref="F:Civil3D.Tools.CutFill.Abstractions.CutFillStatus.NotSupported"/> instead.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Abstractions.ICutFillCalculator.Calculate(Civil3D.Tools.CutFill.Abstractions.CutFillCalculationData)">
+            <summary>Calculates the cut/fill volumes between the two surfaces in the snapshot.</summary>
+            <param name="data">The loaded surfaces and thresholds.</param>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Analysis.CutFillAnalysisResult">
+            <summary>
+            The analyzer output: the volume summary, contextual surface differences, optional derived
+            statistics and optional recommendations. Immutable; produced by
+            <see cref="M:Civil3D.Tools.CutFill.Analysis.CutFillAnalyzer.Analyze(Civil3D.Tools.CutFill.Abstractions.CutFillCalculationData,Civil3D.Tools.CutFill.Abstractions.CutFillCalculationResult,System.Boolean,System.Boolean)"/>.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Analysis.CutFillAnalysisResult.#ctor(Civil3D.Tools.CutFill.Dtos.VolumeSummary,System.Collections.Generic.IReadOnlyList{Civil3D.Tools.CutFill.Dtos.VolumeDifference},Civil3D.Tools.CutFill.Dtos.VolumeStatistics,System.Collections.Generic.IReadOnlyList{Civil3D.Tools.CutFill.Dtos.CutFillRecommendation})">
+            <summary>
+            The analyzer output: the volume summary, contextual surface differences, optional derived
+            statistics and optional recommendations. Immutable; produced by
+            <see cref="M:Civil3D.Tools.CutFill.Analysis.CutFillAnalyzer.Analyze(Civil3D.Tools.CutFill.Abstractions.CutFillCalculationData,Civil3D.Tools.CutFill.Abstractions.CutFillCalculationResult,System.Boolean,System.Boolean)"/>.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Analysis.CutFillAnalyzer">
+            <summary>
+            Pure, Autodesk-free analysis engine for the cut/fill report. Turns the raw calculator output
+            into the report pieces: the volume summary with verdict, contextual surface differences,
+            optional derived statistics and optional recommendations derived only from calculated values.
+            The class holds no state; every method is static, so it is trivially testable.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Analysis.CutFillAnalyzer.Analyze(Civil3D.Tools.CutFill.Abstractions.CutFillCalculationData,Civil3D.Tools.CutFill.Abstractions.CutFillCalculationResult,System.Boolean,System.Boolean)">
+            <summary>Analyzes the calculator output for the report.</summary>
+            <param name="data">The loaded surfaces and thresholds.</param>
+            <param name="result">The calculator output.</param>
+            <param name="includeStatistics">When true, derive the statistics section.</param>
+            <param name="includeRecommendations">When true, derive recommendations.</param>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Analysis.CutFillOptions">
+            <summary>
+            Thresholds the cut/fill analyzer uses to classify the earthwork result and decide which
+            recommendations to emit. All values are ratios; defaults apply when the caller supplies none.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Analysis.CutFillOptions.Default">
+            <summary>The default threshold set.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Analysis.CutFillOptions.BalanceThreshold">
+            <summary>
+            When |net| ÷ (cut + fill) is at or below this ratio the result is classified as balanced
+            earthwork and a <c>Balanced earthwork</c> recommendation is produced.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Analysis.CutFillOptions.SignificantImbalanceRatio">
+            <summary>
+            When |net| ÷ (cut + fill) is at or above this ratio a <c>Significant net export</c>
+            (net cut) or <c>Significant net import</c> (net fill) recommendation is produced.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Analysis.CutFillOptions.SurfaceQualityPointRatio">
+            <summary>
+            When the surface point-count delta is at least this ratio of the larger count, a
+            <c>Verify surface quality before construction</c> recommendation is produced.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Dtos.CutFillRecommendation">
+            <summary>
+            A recommendation derived purely from calculated values (volumes and surface data), for
+            example to balance earthwork or verify surface quality before construction.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillRecommendation.Title">
+            <summary>A concise title, for example <c>Significant net export</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillRecommendation.Description">
+            <summary>Why the recommendation was produced.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillRecommendation.Severity">
+            <summary>How important the recommendation is.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillRecommendation.SuggestedAction">
+            <summary>The action to take.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Dtos.CutFillReport">
+            <summary>
+            The <c>calculate_cut_fill</c> result: a structured, read-only earthwork volume report for two
+            Civil 3D surfaces. Combines the volume summary (computed or not-supported), the surface
+            differences, optional derived statistics and optional recommendations. Immutable and
+            Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillReport.Summary">
+            <summary>The headline volume summary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillReport.Differences">
+            <summary>Per-metric surface differences that contextualise the volumes.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillReport.Statistics">
+            <summary>Derived statistics; null when not supported or disabled.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillReport.Recommendations">
+            <summary>Recommendations; empty when not supported or disabled.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillReport.Execution">
+            <summary>Timing and step accounting for the workflow run.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Dtos.CutFillRequest">
+            <summary>
+            Input for <c>calculate_cut_fill</c>: the two surfaces to compare, identified by their stable
+            numeric ids. Both optional toggles default to <see langword="true"/> so the full report is
+            produced unless the caller opts out.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillRequest.ExistingSurfaceId">
+            <summary>The id of the existing ground (reference) surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillRequest.ProposedSurfaceId">
+            <summary>The id of the proposed (design) surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillRequest.IncludeStatistics">
+            <summary>When true (default), the report includes the numeric statistics section.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.CutFillRequest.IncludeRecommendations">
+            <summary>When true (default), the report includes the recommendation section.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Dtos.CutFillSeverity">
+            <summary>
+            Severity of a cut/fill finding, ordered from benign observation to blocking problem. Used on
+            recommendations so callers can prioritise review.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.CutFill.Dtos.CutFillSeverity.Information">
+            <summary>Informational observation; no action required.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.CutFill.Dtos.CutFillSeverity.Warning">
+            <summary>Potential data-quality issue worth reviewing.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.CutFill.Dtos.CutFillSeverity.Error">
+            <summary>Definite problem that should be resolved.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.CutFill.Dtos.CutFillSeverity.Critical">
+            <summary>Problem likely to affect downstream production use.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Dtos.VolumeDifference">
+            <summary>
+            A per-metric difference between the two surfaces that contextualises the volume result
+            (point count, elevation range, mean elevation). Derived from the loaded domain DTOs only.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeDifference.MetricKey">
+            <summary>A stable machine-readable metric key, for example <c>pointCount</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeDifference.MetricName">
+            <summary>A human-readable metric name, for example <c>Point count</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeDifference.ExistingValue">
+            <summary>The existing surface's value, rendered for display.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeDifference.ProposedValue">
+            <summary>The proposed surface's value, rendered for display.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeDifference.Description">
+            <summary>A description of the difference.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Dtos.VolumeStatistics">
+            <summary>
+            Optional derived statistics of a computed earthwork result; null when volumes were not
+            supported or statistics were disabled.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeStatistics.CutPercentOfTotal">
+            <summary>Cut volume as a percentage of the total (cut + fill); 0 when total is zero.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeStatistics.FillPercentOfTotal">
+            <summary>Fill volume as a percentage of the total (cut + fill); 0 when total is zero.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeStatistics.NetPercentOfTotal">
+            <summary>Signed net volume as a percentage of the total; 0 when total is zero.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeStatistics.CutFillRatio">
+            <summary>Cut ÷ fill ratio; 0 when fill is zero.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Dtos.VolumeSummary">
+            <summary>
+            The headline of the cut/fill report: the identities of both surfaces, the computed volumes
+            (or the not-supported status with its reason), the surface area used and an overall verdict.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.ExistingSurfaceId">
+            <summary>The id of the existing ground surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.ExistingSurfaceName">
+            <summary>The name of the existing ground surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.ProposedSurfaceId">
+            <summary>The id of the proposed surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.ProposedSurfaceName">
+            <summary>The name of the proposed surface.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.Status">
+            <summary>Whether volumes were computed.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.NotSupportedReason">
+            <summary>Why volumes could not be computed; null when computed.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.CutVolume">
+            <summary>The cut (excavation) volume in cubic drawing units.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.FillVolume">
+            <summary>The fill (embankment) volume in cubic drawing units.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.NetVolume">
+            <summary>The signed net volume (cut − fill); positive = net cut.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.SurfaceAreaUsed">
+            <summary>The surface area used for the calculation, in square drawing units.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.Verdict">
+            <summary>An overall verdict, for example <c>Predominantly Cut</c> or <c>Not Supported</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.VolumeSummary.IsBalanced">
+            <summary>True when the net volume is within the balance threshold of the total volume.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Dtos.WorkflowExecutionSummary">
+            <summary>
+            Timing and step accounting for the workflow run that produced the report.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.WorkflowExecutionSummary.WorkflowName">
+            <summary>The workflow name, <c>calculate.cut.fill</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.WorkflowExecutionSummary.StartedAtUtc">
+            <summary>UTC timestamp when the workflow started.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.WorkflowExecutionSummary.FinishedAtUtc">
+            <summary>UTC timestamp when the report was generated.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.WorkflowExecutionSummary.Elapsed">
+            <summary>Total execution duration.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.WorkflowExecutionSummary.TotalSteps">
+            <summary>The total number of workflow steps.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Dtos.WorkflowExecutionSummary.CompletedSteps">
+            <summary>The number of steps that completed.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Tools.CalculateCutFillTool">
+            <summary>
+            Tool <c>calculate_cut_fill</c>: compares an existing ground surface with a proposed surface
+            and produces a structured, read-only earthwork volume report — cut/fill/net volumes (or a
+            structured not-supported result when the installed API exposes no reliable read-only volume
+            path), surface differences, optional statistics and optional recommendations. Runs through
+            the workflow framework with progress reporting, cancellation and structured logging. Fails
+            with <c>E_NO_ACTIVE_DOCUMENT</c> when no drawing is open, <c>E_OBJECT_NOT_FOUND</c> when
+            either id does not exist and <c>E_INVALID_PARAMETERS</c> when the ids are missing or
+            identical.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Tools.CalculateCutFillTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Workflows.IWorkflowDispatcher,System.IServiceProvider)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The workflow dispatcher (validation, permission, timeout, progress, events).</param>
+            <param name="services">The container exposed to workflow steps via the context.</param>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Tools.CalculateCutFillTool.CreateWorkflow(Civil3D.Tools.CutFill.Dtos.CutFillRequest,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Tools.CalculateCutFillTool.MapResult(Civil3D.Domain.Workflows.WorkflowResult{Civil3D.Tools.CutFill.Dtos.CutFillReport})">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Workflow.CutFillWorkflow">
+            <summary>
+            The <c>calculate_cut_fill</c> workflow: validates the request, loads both surfaces exactly
+            once through the read-only surface service, runs the <see cref="T:Civil3D.Tools.CutFill.Abstractions.ICutFillCalculator"/> (never
+            the Civil 3D APIs directly), analyzes the output with the pure <see cref="T:Civil3D.Tools.CutFill.Analysis.CutFillAnalyzer"/>
+            and generates the earthwork volume report. Read-only end to end. Steps resolve their
+            dependencies from the workflow context; the tool creates a fresh workflow instance per
+            invocation.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflow.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflow.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflow.Timeout">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflow.Steps">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflow.State">
+            <summary>The per-execution shared state written by the steps.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.CutFillWorkflow.#ctor(Civil3D.Tools.CutFill.Dtos.CutFillRequest)">
+            <summary>Creates the workflow with its steps and shared state.</summary>
+            <param name="request">The validated cut/fill request.</param>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Workflow.CutFillWorkflowHandler">
+            <summary>
+            Runs the cut/fill workflow. The base class executes the ordered steps (which load, calculate,
+            analyze and compose the report); this handler only returns the report the steps produced.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.CutFillWorkflowHandler.ProduceResultAsync(Civil3D.Tools.CutFill.Workflow.CutFillWorkflow,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState">
+            <summary>
+            Mutable working state shared between the steps of one cut/fill workflow execution. A fresh
+            instance is created with every workflow; it is never reused across runs, so the mutable
+            collections are safe. Steps write materialized DTOs here; the report step composes them.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState.Request">
+            <summary>The request driving this execution.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState.ExistingSurface">
+            <summary>The existing ground (reference) surface loaded by the load step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState.ProposedSurface">
+            <summary>The proposed (design) surface loaded by the load step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState.Data">
+            <summary>The snapshot handed to the calculator by the preparation step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState.Calculation">
+            <summary>The raw calculator output from the calculation step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState.Analysis">
+            <summary>The analyzer output from the analysis step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState.Report">
+            <summary>The composed report; produced by the report step.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Workflow.ValidateInputStep">
+            <summary>
+            The six stages of the cut/fill workflow. Steps resolve their domain services and the
+            <see cref="T:Civil3D.Tools.CutFill.Abstractions.ICutFillCalculator"/> from the workflow context (never Autodesk APIs), report
+            progress and honour cancellation between reads. The dispatcher's completion milestone is the
+            seventh spec stage, "Complete".
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.ValidateInputStep.#ctor(Civil3D.Tools.CutFill.Dtos.CutFillRequest)">
+            <summary>
+            The six stages of the cut/fill workflow. Steps resolve their domain services and the
+            <see cref="T:Civil3D.Tools.CutFill.Abstractions.ICutFillCalculator"/> from the workflow context (never Autodesk APIs), report
+            progress and honour cancellation between reads. The dispatcher's completion milestone is the
+            seventh spec stage, "Complete".
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.ValidateInputStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.ValidateInputStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Workflow.LoadSurfacesStep">
+            <summary>Loads both surfaces exactly once through the read-only surface service.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.LoadSurfacesStep.#ctor(Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState)">
+            <summary>Loads both surfaces exactly once through the read-only surface service.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.LoadSurfacesStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.LoadSurfacesStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Workflow.PrepareCalculationStep">
+            <summary>Builds the immutable calculation snapshot the calculator consumes.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.PrepareCalculationStep.#ctor(Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState)">
+            <summary>Builds the immutable calculation snapshot the calculator consumes.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.PrepareCalculationStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.PrepareCalculationStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Workflow.ExecuteCalculationStep">
+            <summary>Runs the <see cref="T:Civil3D.Tools.CutFill.Abstractions.ICutFillCalculator"/> over the prepared snapshot and times it.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.ExecuteCalculationStep.#ctor(Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState)">
+            <summary>Runs the <see cref="T:Civil3D.Tools.CutFill.Abstractions.ICutFillCalculator"/> over the prepared snapshot and times it.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.ExecuteCalculationStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.ExecuteCalculationStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Workflow.AnalyzeResultsStep">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.CutFill.Analysis.CutFillAnalyzer"/> over the calculator output.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.AnalyzeResultsStep.#ctor(Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState)">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.CutFill.Analysis.CutFillAnalyzer"/> over the calculator output.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.AnalyzeResultsStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.AnalyzeResultsStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.CutFill.Workflow.GenerateReportStep">
+            <summary>Composes the final report from the analysis output and execution summary.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.GenerateReportStep.#ctor(Civil3D.Tools.CutFill.Workflow.CutFillWorkflowState,System.Int32)">
+            <summary>Composes the final report from the analysis output and execution summary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.CutFill.Workflow.GenerateReportStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.CutFill.Workflow.GenerateReportStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,734 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Autodesk.Mcp.Sdk</name>
+    </assembly>
+    <members>
+        <member name="T:Autodesk.Mcp.Sdk.Communication.NamedPipeServerHost">
+            <summary>
+            Hosts the named-pipe listener (AD-02). Accepts multiple simultaneous connections, routes each
+            request through the <see cref="T:Autodesk.Mcp.Sdk.Dispatch.IRpcRouter"/>, and never touches Autodesk APIs on its threads.
+            The accept loop survives individual connection faults and client disconnects.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Communication.NamedPipeServerHost.#ctor(System.String,System.Int32,Autodesk.Mcp.Sdk.Dispatch.IRpcRouter,Microsoft.Extensions.Logging.ILogger{Autodesk.Mcp.Sdk.Communication.NamedPipeServerHost})">
+            <summary>Creates the host.</summary>
+            <param name="pipeName">The named pipe to listen on.</param>
+            <param name="maxConcurrentConnections">Maximum simultaneous connections.</param>
+            <param name="router">Request router.</param>
+            <param name="logger">Logger.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Communication.NamedPipeServerHost.StartAsync(System.Threading.CancellationToken)">
+            <summary>Starts the accept loop. Idempotent.</summary>
+            <param name="cancellationToken">Cancellation token.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Communication.NamedPipeServerHost.StopAsync">
+            <summary>Stops the listener and closes all connections.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Communication.NamedPipeServerHost.DisposeAsync">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Communication.NdjsonProtocol">
+            <summary>
+            Newline-delimited JSON framing (NDJSON) for the named pipe (AD-02). One UTF-8 JSON object per
+            line; JSON never contains raw newlines, so framing is unambiguous and trivially debuggable.
+            </summary>
+        </member>
+        <member name="F:Autodesk.Mcp.Sdk.Communication.NdjsonProtocol.MaxMessageLength">
+            <summary>Hard guard against oversized wire messages.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Communication.NdjsonProtocol.ReadLineAsync(System.IO.StreamReader,System.Threading.CancellationToken)">
+            <summary>Reads the next JSON line; returns null at end of stream.</summary>
+            <param name="reader">The stream reader.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Communication.NdjsonProtocol.WriteLineAsync(System.IO.StreamWriter,System.String,System.Threading.CancellationToken)">
+            <summary>Writes one JSON line (the writer must have AutoFlush enabled).</summary>
+            <param name="writer">The stream writer.</param>
+            <param name="json">The JSON text; must not contain raw newlines.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Communication.PipeConnection">
+            <summary>
+            Wraps one named-pipe stream with NDJSON read/write and connection-scoped correlation.
+            One instance per accepted connection; writes are serialized for concurrent use.
+            </summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Communication.PipeConnection.ConnectionId">
+            <summary>Unique id of this connection, used in logs.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Communication.PipeConnection.#ctor(System.IO.Pipes.PipeStream)">
+            <summary>Creates a connection over the given pipe stream.</summary>
+            <param name="stream">A connected pipe stream.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Communication.PipeConnection.ReceiveAsync(System.Threading.CancellationToken)">
+            <summary>Reads the next request envelope; returns null when the client closed the connection.</summary>
+            <param name="cancellationToken">Cancellation token.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Communication.PipeConnection.SendAsync(System.Object,System.Threading.CancellationToken)">
+            <summary>Serializes a payload and writes it as one JSON line.</summary>
+            <param name="payload">The payload to send.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Communication.PipeConnection.DisposeAsync">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Discovery.IToolCatalog">
+            <summary>
+            Read-only view over the discovered tools, their cached manifests and their input schemas.
+            </summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Discovery.IToolCatalog.Manifests">
+            <summary>All tool manifests, in discovery order.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Discovery.IToolCatalog.ToolNames">
+            <summary>All tool names.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.IToolCatalog.TryGetTool(System.String,Autodesk.Mcp.Sdk.Tools.ITool@)">
+            <summary>Gets a tool by name.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.IToolCatalog.GetManifest(System.String)">
+            <summary>Gets the manifest of a tool by name.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.IToolCatalog.GetInputSchema(System.String)">
+            <summary>Gets the cached input JSON Schema of a tool, for request validation.</summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Discovery.ManifestGenerator">
+            <summary>
+            Builds <see cref="T:Autodesk.Mcp.Shared.Dtos.ToolManifest"/> documents from tool types using reflection over
+            <see cref="T:Autodesk.Mcp.Sdk.Tools.McpToolAttribute"/> and NJsonSchema over the tool's input/output DTOs.
+            No manifest is ever hand-written.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.ManifestGenerator.Generate(Autodesk.Mcp.Sdk.Tools.ITool)">
+            <summary>Builds the full manifest for a tool instance.</summary>
+            <param name="tool">The tool instance.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.ManifestGenerator.Generate(System.Type)">
+            <summary>Builds the full manifest for a tool type without instantiating it.</summary>
+            <param name="toolType">The tool type; must derive from <see cref="T:Autodesk.Mcp.Sdk.Tools.ToolBase`2"/>.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.ManifestGenerator.GetInputType(System.Type)">
+            <summary>Resolves the input DTO type of a tool type.</summary>
+            <param name="toolType">The tool type.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.ManifestGenerator.GetOutputType(System.Type)">
+            <summary>Resolves the output DTO type of a tool type.</summary>
+            <param name="toolType">The tool type.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.ManifestGenerator.GenerateJsonSchema(System.Type)">
+            <summary>Generates the JSON Schema for a DTO type (used for request validation).</summary>
+            <param name="type">The DTO type.</param>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Discovery.ToolCatalog">
+            <summary>
+            Discovers tool types via reflection, generates and caches their manifests and input schemas at
+            startup, and instantiates tool instances lazily on first use through the DI container. Lazy
+            instantiation lets tools declare a dependency on <see cref="T:Autodesk.Mcp.Sdk.Discovery.IToolCatalog"/> itself (for example
+            the <c>bridge/getCapabilities</c> health tool) without a construction-time cycle.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.ToolCatalog.#ctor(System.Collections.Generic.IEnumerable{System.Reflection.Assembly},Autodesk.Mcp.Sdk.Discovery.ManifestGenerator,System.IServiceProvider,Microsoft.Extensions.Logging.ILogger{Autodesk.Mcp.Sdk.Discovery.ToolCatalog})">
+            <summary>Creates the catalog by scanning the given assemblies.</summary>
+            <param name="assemblies">Assemblies whose tool classes should be discovered.</param>
+            <param name="manifestGenerator">Manifest generator.</param>
+            <param name="services">Service provider used to instantiate tools lazily.</param>
+            <param name="logger">Logger.</param>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Discovery.ToolCatalog.Manifests">
+            <inheritdoc />
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Discovery.ToolCatalog.ToolNames">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.ToolCatalog.TryGetTool(System.String,Autodesk.Mcp.Sdk.Tools.ITool@)">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.ToolCatalog.GetManifest(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.ToolCatalog.GetInputSchema(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Discovery.ToolScanner">
+            <summary>
+            Reflection scan that finds concrete tool classes (classes implementing <see cref="T:Autodesk.Mcp.Sdk.Tools.ITool"/>
+            decorated with <see cref="T:Autodesk.Mcp.Sdk.Tools.McpToolAttribute"/>).
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Discovery.ToolScanner.FindToolTypes(System.Collections.Generic.IEnumerable{System.Reflection.Assembly})">
+            <summary>Scans the given assemblies for tool types.</summary>
+            <param name="assemblies">Assemblies to scan.</param>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.CancellationRegistry">
+            <summary>
+            Maps correlation identifiers to cancellation sources so <c>$/cancel</c> notifications can abort
+            in-flight tool executions. Thread-safe.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.CancellationRegistry.Register(System.String,System.Threading.CancellationToken)">
+            <summary>Registers a correlation id and returns a token linked to the given token.</summary>
+            <param name="correlationId">Correlation identifier of the in-flight operation.</param>
+            <param name="linked">Token to link (timeout/shutdown).</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.CancellationRegistry.Cancel(System.String)">
+            <summary>Cancels the operation registered under a correlation id.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.CancellationRegistry.Remove(System.String)">
+            <summary>Removes and disposes the registration for a correlation id.</summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.ExecuteToolHandler">
+            <summary>
+            Handles <c>tools/execute</c>: validates the tool exists and its arguments match the input
+            schema, then forwards execution to the <see cref="T:Autodesk.Mcp.Sdk.Dispatch.IToolExecutor"/> (the dispatcher).
+            Returns the executor's envelope directly.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.ExecuteToolHandler.#ctor(Autodesk.Mcp.Sdk.Discovery.IToolCatalog,Autodesk.Mcp.Sdk.Dispatch.IToolExecutor,Microsoft.Extensions.Logging.ILogger{Autodesk.Mcp.Sdk.Dispatch.ExecuteToolHandler})">
+            <summary>Creates the handler.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Dispatch.ExecuteToolHandler.Method">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.ExecuteToolHandler.HandleAsync(System.Nullable{System.Text.Json.JsonElement},Autodesk.Mcp.Sdk.Dispatch.RpcContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.HandshakeHandler">
+            <summary>
+            Handles <c>handshake</c>: negotiates the protocol version, creates a session and returns the
+            bridge information. Refuses clients whose protocol major version is incompatible.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.HandshakeHandler.#ctor(Autodesk.Mcp.Sdk.Hosting.IEndpointInfoProvider,Autodesk.Mcp.Sdk.Dispatch.SessionStore,Microsoft.Extensions.Logging.ILogger{Autodesk.Mcp.Sdk.Dispatch.HandshakeHandler})">
+            <summary>Creates the handler.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Dispatch.HandshakeHandler.Method">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.HandshakeHandler.HandleAsync(System.Nullable{System.Text.Json.JsonElement},Autodesk.Mcp.Sdk.Dispatch.RpcContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.ListToolsHandler">
+            <summary>Handles <c>tools/list</c>: returns the full tool catalog as a manifest.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.ListToolsHandler.#ctor(Autodesk.Mcp.Sdk.Discovery.IToolCatalog)">
+            <summary>Creates the handler.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Dispatch.ListToolsHandler.Method">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.ListToolsHandler.HandleAsync(System.Nullable{System.Text.Json.JsonElement},Autodesk.Mcp.Sdk.Dispatch.RpcContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.PingHandler">
+            <summary>
+            Handles <c>health/ping</c>: returns a heartbeat and refreshes the endpoint descriptor's
+            heartbeat timestamp so the MCP server can detect liveness.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.PingHandler.#ctor(Autodesk.Mcp.Sdk.Registration.IEndpointRegistrar)">
+            <summary>Creates the handler.</summary>
+            <param name="registrar">Optional endpoint registrar used to refresh the heartbeat file.</param>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Dispatch.PingHandler.Method">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.PingHandler.HandleAsync(System.Nullable{System.Text.Json.JsonElement},Autodesk.Mcp.Sdk.Dispatch.RpcContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.ShutdownHandler">
+            <summary>
+            Handles <c>shutdown</c>: requests a graceful host shutdown. The response is best-effort;
+            the host stops shortly after.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.ShutdownHandler.#ctor(Autodesk.Mcp.Sdk.Hosting.BridgeShutdown)">
+            <summary>Creates the handler.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Dispatch.ShutdownHandler.Method">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.ShutdownHandler.HandleAsync(System.Nullable{System.Text.Json.JsonElement},Autodesk.Mcp.Sdk.Dispatch.RpcContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.IProtocolHandler">
+            <summary>
+            Handles one JSON-RPC method of the bridge protocol. Implementations must be thread-safe and
+            must never touch Autodesk APIs directly; Autodesk work flows through the tool executor.
+            </summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Dispatch.IProtocolHandler.Method">
+            <summary>The protocol method this handler serves (for example <c>handshake</c>).</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.IProtocolHandler.HandleAsync(System.Nullable{System.Text.Json.JsonElement},Autodesk.Mcp.Sdk.Dispatch.RpcContext,System.Threading.CancellationToken)">
+            <summary>Handles a request and returns the payload to place in the response envelope.</summary>
+            <param name="parameters">Raw method parameters, or null when absent.</param>
+            <param name="context">Per-request routing context.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.IRpcRouter">
+            <summary>Routes incoming request envelopes to protocol handlers and returns responses.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.IRpcRouter.HandleAsync(Autodesk.Mcp.Shared.Contracts.RequestEnvelope,System.Threading.CancellationToken)">
+            <summary>Handles one request envelope; returns null for notifications.</summary>
+            <param name="request">The parsed request envelope.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.IToolExecutor">
+            <summary>
+            Executes tool invocations and returns the standard response envelope. Implementations marshal
+            Autodesk-touching tools onto the host application context.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.IToolExecutor.ExecuteAsync(Autodesk.Mcp.Sdk.Tools.ToolInvocation,System.Threading.CancellationToken)">
+            <summary>Executes a tool invocation.</summary>
+            <param name="invocation">The invocation to execute.</param>
+            <param name="cancellationToken">Cancellation token.</param>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.JsonRpcRouter">
+            <summary>
+            Routes request envelopes to protocol handlers and maps every failure to a stable error code.
+            Raw exceptions never escape: they are converted to the standard response envelope.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.JsonRpcRouter.#ctor(System.Collections.Generic.IEnumerable{Autodesk.Mcp.Sdk.Dispatch.IProtocolHandler},Autodesk.Mcp.Sdk.Dispatch.CancellationRegistry,Microsoft.Extensions.Logging.ILogger{Autodesk.Mcp.Sdk.Dispatch.JsonRpcRouter})">
+            <summary>Creates the router from the registered handlers.</summary>
+            <param name="handlers">All protocol handlers; keys are their method names.</param>
+            <param name="cancellations">Cancellation registry for <c>$/cancel</c>.</param>
+            <param name="logger">Logger.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.JsonRpcRouter.HandleAsync(Autodesk.Mcp.Shared.Contracts.RequestEnvelope,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.RpcContext">
+            <summary>Per-request routing context derived from the incoming envelope.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Dispatch.RpcContext.RequestId">
+            <summary>The JSON-RPC request id; null for notifications.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Dispatch.RpcContext.CorrelationId">
+            <summary>Correlation identifier of the request, when provided.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Dispatch.RpcContext.SessionId">
+            <summary>Session identifier of the request, when provided.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Dispatch.RpcContext.IsNotification">
+            <summary>True when the request is a JSON-RPC notification (no response expected).</summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Dispatch.SessionStore">
+            <summary>
+            Thread-safe store of active bridge sessions, created at handshake time. Safe for multiple
+            simultaneous pipe clients.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.SessionStore.Create(System.String,System.String)">
+            <summary>Creates and stores a new session.</summary>
+            <param name="clientName">Name of the connecting client.</param>
+            <param name="clientVersion">Version of the connecting client, when known.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.SessionStore.TryGet(System.String,Autodesk.Mcp.Shared.Contracts.SessionInformation@)">
+            <summary>Gets a session by id.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.SessionStore.Remove(System.String)">
+            <summary>Removes a session.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Dispatch.SessionStore.Clear">
+            <summary>Removes all sessions.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Dispatch.SessionStore.All">
+            <summary>All active sessions.</summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Hosting.BridgeHost">
+            <summary>
+            Coordinates the SDK-owned bridge lifecycle: registers the endpoint descriptor, starts the pipe
+            listener, waits for a shutdown request, then performs a graceful stop. The host application
+            (the Civil 3D plugin) is responsible for draining its own services such as the tool dispatcher.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Hosting.BridgeHost.#ctor(Autodesk.Mcp.Sdk.Communication.NamedPipeServerHost,Autodesk.Mcp.Sdk.Registration.IEndpointRegistrar,Autodesk.Mcp.Sdk.Hosting.IEndpointInfoProvider,Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions,Autodesk.Mcp.Sdk.Hosting.BridgeShutdown,Microsoft.Extensions.Logging.ILogger{Autodesk.Mcp.Sdk.Hosting.BridgeHost})">
+            <summary>Creates the host.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeHost.Shutdown">
+            <summary>The shutdown signal; wait on <see cref="M:Autodesk.Mcp.Sdk.Hosting.BridgeShutdown.WaitForShutdownAsync"/>.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Hosting.BridgeHost.WaitForShutdownAsync">
+            <summary>Waits until a graceful shutdown is requested.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Hosting.BridgeHost.RequestShutdown">
+            <summary>Requests a graceful shutdown (used by the <c>shutdown</c> protocol method).</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Hosting.BridgeHost.StartAsync(System.Threading.CancellationToken)">
+            <summary>Registers the endpoint descriptor and starts the pipe listener.</summary>
+            <param name="cancellationToken">Cancellation token.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Hosting.BridgeHost.StopAsync">
+            <summary>Stops the pipe listener and removes the endpoint descriptor.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Hosting.BridgeHost.DisposeAsync">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions">
+            <summary>Static configuration describing the bridge instance (identity, versions, pipe, capabilities).</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions.BridgeName">
+            <summary>Logical bridge name (for example <c>Civil3D.Bridge</c>).</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions.Product">
+            <summary>Product identifier (for example <c>Civil3D</c>).</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions.ProductVersion">
+            <summary>Product version, not necessarily semantic (for example <c>2025</c>).</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions.BridgeVersion">
+            <summary>Version of the bridge itself.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions.SdkVersion">
+            <summary>Version of the SDK assembly the bridge is built against.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions.ProtocolVersion">
+            <summary>Version of the wire protocol the bridge speaks.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions.PipeName">
+            <summary>Named pipe the bridge listens on.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions.MaxConcurrentConnections">
+            <summary>Maximum simultaneous pipe connections.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions.SupportedProducts">
+            <summary>Products this bridge serves (used in discovery and handshake).</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeHostOptions.Capabilities">
+            <summary>The capabilities the bridge advertises.</summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Hosting.BridgeShutdown">
+            <summary>
+            Cooperative shutdown signal. The <c>shutdown</c> protocol method requests shutdown; the host
+            waits on <see cref="M:Autodesk.Mcp.Sdk.Hosting.BridgeShutdown.WaitForShutdownAsync"/> and then performs a graceful stop.
+            </summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Hosting.BridgeShutdown.Token">
+            <summary>Token that is cancelled when shutdown is requested.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Hosting.BridgeShutdown.WaitForShutdownAsync">
+            <summary>Completes when shutdown has been requested.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Hosting.BridgeShutdown.Request">
+            <summary>Requests a graceful shutdown (idempotent).</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Hosting.BridgeShutdown.Dispose">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Hosting.IEndpointInfoProvider">
+            <summary>
+            Supplies the bridge identity and capabilities, consumed by the handshake, the endpoint
+            registrar and the <c>bridge/version</c> / <c>bridge/getCapabilities</c> health tools.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Hosting.IEndpointInfoProvider.GetBridgeInformation">
+            <summary>Returns the runtime bridge information (handshake payload).</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Hosting.IEndpointInfoProvider.CreateEndpointDescriptor">
+            <summary>Creates the discovery descriptor written to the endpoint registry.</summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Registration.EndpointRegistrar">
+            <summary>
+            Writes, refreshes and removes the endpoint descriptor file under the registry directory.
+            File name pattern: <c>&lt;product&gt;-&lt;pid&gt;.json</c>; wire field names follow
+            <see cref="F:Autodesk.Mcp.Shared.Serialization.SharedJson.Options"/> (including the <c>pid</c>/<c>startedUtc</c> names of AD-03).
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Registration.EndpointRegistrar.#ctor(Autodesk.Mcp.Sdk.Registration.EndpointRegistryOptions,Microsoft.Extensions.Logging.ILogger{Autodesk.Mcp.Sdk.Registration.EndpointRegistrar})">
+            <summary>Creates the registrar.</summary>
+            <param name="options">Registry options.</param>
+            <param name="logger">Logger.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Registration.EndpointRegistrar.RegisterAsync(Autodesk.Mcp.Shared.Dtos.EndpointDescriptor,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Registration.EndpointRegistrar.UpdateHeartbeatAsync(System.DateTimeOffset,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Registration.EndpointRegistrar.DeleteAsync">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Registration.EndpointRegistryOptions">
+            <summary>Configuration for the on-disk endpoint registry.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Registration.EndpointRegistryOptions.DirectoryPath">
+            <summary>
+            Directory that holds endpoint descriptor files; defaults to
+            <c>%LOCALAPPDATA%\AutodeskMcp\endpoints</c>.
+            </summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Registration.IEndpointRegistrar">
+            <summary>
+            Manages the on-disk endpoint descriptor that lets the MCP server discover live bridges
+            (AD-03). The descriptor is written at startup, refreshed on heartbeat, and deleted on shutdown.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Registration.IEndpointRegistrar.RegisterAsync(Autodesk.Mcp.Shared.Dtos.EndpointDescriptor,System.Threading.CancellationToken)">
+            <summary>Writes the endpoint descriptor file.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Registration.IEndpointRegistrar.UpdateHeartbeatAsync(System.DateTimeOffset,System.Threading.CancellationToken)">
+            <summary>Rewrites the descriptor with a fresh heartbeat timestamp.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Registration.IEndpointRegistrar.DeleteAsync">
+            <summary>Deletes the endpoint descriptor file.</summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.EmptyParameters">
+            <summary>
+            Marker input type for tools that accept no parameters. Yields an empty JSON Schema object.
+            </summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.ExecuteToolRequest">
+            <summary>
+            The wire payload of a <c>tools/execute</c> request: the tool name plus its arguments.
+            </summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ExecuteToolRequest.Tool">
+            <summary>The name of the tool to execute.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ExecuteToolRequest.Arguments">
+            <summary>Raw tool arguments.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ExecuteToolRequest.TimeoutMs">
+            <summary>Optional execution timeout override in milliseconds.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ExecuteToolRequest.Confirm">
+            <summary>Explicit confirmation flag for editing tools (reserved; policy enforced server-side).</summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.Health.BridgeGetCapabilitiesTool">
+            <summary>
+            Health tool <c>bridge/getCapabilities</c>: returns bridge information, the protocol version,
+            the advertised capabilities and the complete tool manifest list served by this bridge.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.Health.BridgeGetCapabilitiesTool.#ctor(Autodesk.Mcp.Sdk.Hosting.IEndpointInfoProvider,Autodesk.Mcp.Sdk.Discovery.IToolCatalog)">
+            <summary>Creates the tool.</summary>
+            <param name="info">Bridge information provider.</param>
+            <param name="catalog">Tool catalog whose manifests are reported.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.Health.BridgeGetCapabilitiesTool.ExecuteCoreAsync(Autodesk.Mcp.Sdk.Tools.EmptyParameters,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.Health.BridgePingTool">
+            <summary>
+            Health tool <c>bridge/ping</c>: returns a liveness heartbeat and refreshes the endpoint
+            descriptor's heartbeat timestamp so the MCP server can detect liveness.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.Health.BridgePingTool.#ctor(Autodesk.Mcp.Sdk.Registration.IEndpointRegistrar)">
+            <summary>Creates the tool.</summary>
+            <param name="registrar">Optional endpoint registrar refreshed with each ping.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.Health.BridgePingTool.ExecuteCoreAsync(Autodesk.Mcp.Sdk.Tools.EmptyParameters,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.Health.BridgeVersionTool">
+            <summary>
+            Health tool <c>bridge/version</c>: returns the bridge identity and version information
+            (bridge, SDK and protocol versions, product, pipe name, capabilities).
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.Health.BridgeVersionTool.#ctor(Autodesk.Mcp.Sdk.Hosting.IEndpointInfoProvider)">
+            <summary>Creates the tool.</summary>
+            <param name="info">Bridge information provider.</param>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.Health.BridgeVersionTool.ExecuteCoreAsync(Autodesk.Mcp.Sdk.Tools.EmptyParameters,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.Health.GetCapabilitiesResult">
+            <summary>
+            The payload of <c>bridge/getCapabilities</c>: bridge identity, protocol version, advertised
+            capabilities and the full tool manifest list served by this bridge.
+            </summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.Health.GetCapabilitiesResult.Bridge">
+            <summary>Bridge identity and version information.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.Health.GetCapabilitiesResult.ProtocolVersion">
+            <summary>The protocol version the bridge currently speaks.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.Health.GetCapabilitiesResult.Capabilities">
+            <summary>The capabilities the bridge advertises.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.Health.GetCapabilitiesResult.Tools">
+            <summary>All tool manifests served by this bridge.</summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.IProgressReporter">
+            <summary>
+            Reports progress from a long-running tool. The bridge wires this to <c>$/progress</c>
+            notifications; until then the null implementation discards reports.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.IProgressReporter.Report(System.Int32,System.String,System.String)">
+            <summary>Reports completion percentage and an optional stage label.</summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.NullProgressReporter">
+            <summary>A no-op <see cref="T:Autodesk.Mcp.Sdk.Tools.IProgressReporter"/> used when progress is not wired up.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.NullProgressReporter.Instance">
+            <summary>The shared instance.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.NullProgressReporter.Report(System.Int32,System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.ITool">
+            <summary>
+            Contract every tool implements. Metadata lives on <see cref="T:Autodesk.Mcp.Sdk.Tools.McpToolAttribute"/>; the discovery
+            layer turns it into a <see cref="T:Autodesk.Mcp.Shared.Dtos.ToolManifest"/>.
+            </summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ITool.Name">
+            <summary>Stable machine identifier of the tool (matches the manifest name).</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ITool.InputType">
+            <summary>The DTO type used to bind and validate input parameters.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ITool.OutputType">
+            <summary>The DTO type of the tool result.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ITool.RequiresApplicationContext">
+            <summary>True when execution must run on the host application's main thread.</summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.ITool.ExecuteAsync(Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Nullable{System.Text.Json.JsonElement})">
+            <summary>Executes the tool.</summary>
+            <param name="context">Per-invocation context (correlation, session, cancellation, logging).</param>
+            <param name="parameters">Raw input parameters, or null when absent.</param>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.McpToolAttribute">
+            <summary>
+            Declares the metadata of a tool. Applied to tool classes; the manifest generator reads it.
+            </summary>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.#ctor(System.String,System.String,System.String)">
+            <summary>Creates the attribute with the three required display fields.</summary>
+            <param name="name">Stable machine identifier used on the wire (for example <c>list_alignments</c>).</param>
+            <param name="displayName">Human-friendly label.</param>
+            <param name="description">Markdown-capable description.</param>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.Name">
+            <summary>Stable machine identifier used on the wire.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.DisplayName">
+            <summary>Human-friendly label shown to users.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.Description">
+            <summary>Markdown-capable description of what the tool does.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.Category">
+            <summary>Functional category; defaults to <see cref="F:Autodesk.Mcp.Shared.Enums.ToolCategory.General"/>.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.Permission">
+            <summary>Permission level required to invoke the tool.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.Risk">
+            <summary>Risk level associated with invoking the tool.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.Version">
+            <summary>Semantic version of the tool contract, when specified.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.TimeoutMilliseconds">
+            <summary>Execution timeout in milliseconds.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.SupportsProgress">
+            <summary>True when the tool reports <c>$/progress</c> notifications.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.SupportsCancellation">
+            <summary>True when the tool cooperates with <c>$/cancel</c> notifications.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.SupportsStreaming">
+            <summary>True when the tool can stream partial results.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.Tags">
+            <summary>Free-form classification tags.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.Deprecated">
+            <summary>True when the tool is deprecated.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.McpToolAttribute.RequiresApplicationContext">
+            <summary>
+            True when execution must be marshaled onto the host application's main thread
+            (required for all Autodesk API access).
+            </summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.ToolBase`2">
+            <summary>
+            Base class for strongly typed tools. Subclasses declare <c>TIn</c>/<c>TOut</c> DTOs that drive
+            JSON Schema generation and parameter binding.
+            </summary>
+            <typeparam name="TIn">Input DTO; must be a class with a parameterless constructor.</typeparam>
+            <typeparam name="TOut">Output DTO (or plain class).</typeparam>
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.ToolBase`2.#ctor">
+            <summary>Reads the tool name from the <see cref="T:Autodesk.Mcp.Sdk.Tools.McpToolAttribute"/>.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolBase`2.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolBase`2.InputType">
+            <inheritdoc />
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolBase`2.OutputType">
+            <inheritdoc />
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolBase`2.RequiresApplicationContext">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.ToolBase`2.ExecuteAsync(Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Nullable{System.Text.Json.JsonElement})">
+            <inheritdoc />
+        </member>
+        <member name="M:Autodesk.Mcp.Sdk.Tools.ToolBase`2.ExecuteCoreAsync(`0,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext,System.Threading.CancellationToken)">
+            <summary>Executes the tool with strongly typed input.</summary>
+            <param name="input">Bound input parameters.</param>
+            <param name="context">Per-invocation context.</param>
+            <param name="cancellationToken">Effective cancellation token.</param>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.ToolExecutionContext">
+            <summary>
+            Per-invocation context handed to a tool: correlation/session identifiers, the effective
+            cancellation token (timeout- and <c>$/cancel</c>-linked), logging and progress facilities.
+            A fresh instance is created for every execution.
+            </summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolExecutionContext.ToolName">
+            <summary>The name of the tool being executed.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolExecutionContext.CorrelationId">
+            <summary>Correlation identifier of the originating request.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolExecutionContext.SessionId">
+            <summary>Session identifier, when the request carried one.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolExecutionContext.CancellationToken">
+            <summary>Effective cancellation token (client cancellation, timeout, shutdown).</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolExecutionContext.Logger">
+            <summary>Logger scoped to the tool; entries carry correlation context via the caller.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolExecutionContext.Progress">
+            <summary>Progress reporter; currently a no-op until pipe-backed progress lands.</summary>
+        </member>
+        <member name="T:Autodesk.Mcp.Sdk.Tools.ToolInvocation">
+            <summary>A request to execute a named tool with raw parameters.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolInvocation.ToolName">
+            <summary>The tool name to execute.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolInvocation.Parameters">
+            <summary>Raw input parameters, or null when absent.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolInvocation.CorrelationId">
+            <summary>Correlation identifier of the originating request.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolInvocation.SessionId">
+            <summary>Session identifier of the originating request.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolInvocation.TimeoutMilliseconds">
+            <summary>Execution timeout override in milliseconds; falls back to the manifest value.</summary>
+        </member>
+        <member name="P:Autodesk.Mcp.Sdk.Tools.ToolInvocation.Priority">
+            <summary>Queue priority; lower values execute sooner (default 0). Reserved for future prioritization.</summary>
+        </member>
+    </members>
+</doc>

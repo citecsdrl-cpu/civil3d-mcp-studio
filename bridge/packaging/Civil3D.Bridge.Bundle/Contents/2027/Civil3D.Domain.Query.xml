@@ -1,0 +1,333 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Domain.Query</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Domain.Query.FieldSelection">
+            <summary>
+            Optional projection request. Empty selection means every field is returned. Results are
+            strongly typed immutable DTOs, so the engine validates that every requested field exists on
+            the target type (fail fast on typos) but does not drop fields from the returned records.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.FieldSelection.Fields">
+            <summary>The requested field names (case-insensitive), or null for all fields.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.FieldSelection.IsEmpty">
+            <summary>True when no fields were requested (return everything).</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Query.FilterExpression">
+            <summary>
+            A single filter applied to a query. The <see cref="P:Civil3D.Domain.Query.FilterExpression.Field"/> is the case-insensitive property
+            name on the queried DTO; the <see cref="P:Civil3D.Domain.Query.FilterExpression.Operator"/> selects the comparison; <see cref="P:Civil3D.Domain.Query.FilterExpression.Value"/>
+            and <see cref="P:Civil3D.Domain.Query.FilterExpression.Values"/> carry the operands (values deserialize as JSON primitives or
+            <c>JsonElement</c> and are normalized by the engine). Only the closed set of
+            <see cref="T:Civil3D.Domain.Query.FilterOperator"/> values is supported.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.FilterExpression.Field">
+            <summary>The property name to compare (case-insensitive).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.FilterExpression.Operator">
+            <summary>The comparison operator.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.FilterExpression.Value">
+            <summary>The operand for single-value operators (Equals, comparisons, …).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.FilterExpression.Values">
+            <summary>The operands for <see cref="F:Civil3D.Domain.Query.FilterOperator.In"/> and <see cref="F:Civil3D.Domain.Query.FilterOperator.NotIn"/>.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Query.FilterOperator">
+            <summary>
+            The closed set of comparison operators a filter can use. Only these operators are supported;
+            arbitrary expressions are deliberately not implemented.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.Equals">
+            <summary>Property equals the value (string comparisons are case-insensitive).</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.NotEquals">
+            <summary>Property is not equal to the value.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.Contains">
+            <summary>String property contains the value (case-insensitive).</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.StartsWith">
+            <summary>String property starts with the value (case-insensitive).</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.EndsWith">
+            <summary>String property ends with the value (case-insensitive).</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.GreaterThan">
+            <summary>Orderable property is greater than the value.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.GreaterThanOrEqual">
+            <summary>Orderable property is greater than or equal to the value.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.LessThan">
+            <summary>Orderable property is less than the value.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.LessThanOrEqual">
+            <summary>Orderable property is less than or equal to the value.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.In">
+            <summary>Property is one of the listed values.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.NotIn">
+            <summary>Property is not one of the listed values.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.IsNull">
+            <summary>Property is null.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.FilterOperator.IsNotNull">
+            <summary>Property is not null.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Query.PageRequest">
+            <summary>
+            Pagination parameters. Pages are 1-based; page size is clamped to 1..<see cref="F:Civil3D.Domain.Query.PageRequest.MaxPageSize"/>.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.PageRequest.MaxPageSize">
+            <summary>The maximum allowed page size (defense against huge result sets).</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.PageRequest.DefaultPageSize">
+            <summary>The default page size when none is specified.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.PageRequest.Page">
+            <summary>The 1-based page number.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.PageRequest.PageSize">
+            <summary>The number of items per page.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Query.PageResult`1">
+            <summary>
+            A single page of strongly typed query results plus paging metadata. Immutable; serialized
+            directly as the tool output.
+            </summary>
+            <typeparam name="T">The item DTO type.</typeparam>
+            <param name="Items">The items on this page.</param>
+            <param name="Page">The 1-based page number.</param>
+            <param name="PageSize">The page size used.</param>
+            <param name="TotalCount">The total number of items after filtering (before paging).</param>
+        </member>
+        <member name="M:Civil3D.Domain.Query.PageResult`1.#ctor(System.Collections.Generic.IReadOnlyList{`0},System.Int32,System.Int32,System.Int32)">
+            <summary>
+            A single page of strongly typed query results plus paging metadata. Immutable; serialized
+            directly as the tool output.
+            </summary>
+            <typeparam name="T">The item DTO type.</typeparam>
+            <param name="Items">The items on this page.</param>
+            <param name="Page">The 1-based page number.</param>
+            <param name="PageSize">The page size used.</param>
+            <param name="TotalCount">The total number of items after filtering (before paging).</param>
+        </member>
+        <member name="P:Civil3D.Domain.Query.PageResult`1.Items">
+            <summary>The items on this page.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.PageResult`1.Page">
+            <summary>The 1-based page number.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.PageResult`1.PageSize">
+            <summary>The page size used.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.PageResult`1.TotalCount">
+            <summary>The total number of items after filtering (before paging).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.PageResult`1.TotalPages">
+            <summary>The total number of pages.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.PageResult`1.HasNextPage">
+            <summary>True when a next page exists.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.PageResult`1.HasPreviousPage">
+            <summary>True when a previous page exists.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.PageResult`1.Statistics">
+            <summary>Execution statistics for the query.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Query.QueryEngine">
+            <summary>
+            The single reusable implementation of the read-only query model: filtering (closed operator
+            set), multi-key sorting, pagination, field validation and free-text search matching. Every
+            repository <c>Query</c> method and the <c>search_objects</c> tool delegate here, so filtering
+            logic is never duplicated. Property accessors are compiled once per (type, field) and cached,
+            so applying a query does not reflect per item.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Query.QueryEngine.Apply``1(System.Collections.Generic.IReadOnlyList{``0},Civil3D.Domain.Query.QueryRequest)">
+            <summary>
+            Applies a request to a materialized list in a single pass: validate, filter (AND), sort
+            (stable, first key primary), then page. Never enumerates the input more than once per stage.
+            </summary>
+            <typeparam name="T">The item DTO type.</typeparam>
+            <param name="items">The materialized items (already read once from Autodesk).</param>
+            <param name="request">The query request; null means no filtering and default paging.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Query.QueryEngine.Filter``1(System.Collections.Generic.IReadOnlyList{``0},System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Query.FilterExpression})">
+            <summary>Filters the items by every filter (AND semantics).</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Query.QueryEngine.Sort``1(System.Collections.Generic.IReadOnlyList{``0},System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Query.SortExpression})">
+            <summary>
+            Sorts the items by the given keys. The first expression is the primary key; ties keep the
+            original order (stable, like SQL ORDER BY).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Query.QueryEngine.Matches``1(``0,Civil3D.Domain.Query.FilterExpression)">
+            <summary>Checks a single filter against one item.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Query.QueryEngine.MatchesSearch``1(``0,System.String,System.String[])">
+            <summary>
+            Free-text matching used by <c>search_objects</c>: true when any of the named fields contains
+            the query (case-insensitive). Unknown fields throw <see cref="T:Civil3D.Domain.Query.QueryException"/>.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Query.QueryEngine.Validate(Civil3D.Domain.Query.QueryRequest,System.Type)">
+            <summary>
+            Validates a request against a DTO type: every filter/sort field and every requested field
+            must exist, and <c>In</c>/<c>NotIn</c> must carry operands. Throws <see cref="T:Civil3D.Domain.Query.QueryException"/>.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Query.QueryEngine.Normalize(Civil3D.Domain.Query.PageRequest)">
+            <summary>Returns the normalized page request (page ≥ 1, page size clamped to 1..500).</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Query.QueryException">
+            <summary>
+            Raised by <see cref="T:Civil3D.Domain.Query.QueryEngine"/> when a query is malformed: an unknown field name, an
+            operator applied to an unsupported property type, or a missing operator operand. Tools map
+            this to <c>E_INVALID_PARAMETERS</c>.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Query.QueryException.#ctor(System.String)">
+            <summary>Creates the exception.</summary>
+            <param name="message">A human-readable description of the malformed query.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Query.QueryRequest">
+            <summary>
+            The reusable request shape of every read-only query. All members are optional: an empty
+            request returns the first <see cref="F:Civil3D.Domain.Query.PageRequest.DefaultPageSize"/> items in document order.
+            Filters are AND-ed together; sorts are applied in order; paging is applied last.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.QueryRequest.Filters">
+            <summary>The filters to apply (AND semantics).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.QueryRequest.Sorts">
+            <summary>The sort keys, first is primary.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.QueryRequest.Page">
+            <summary>The pagination parameters.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.QueryRequest.Fields">
+            <summary>The optional field selection (validated, see <see cref="T:Civil3D.Domain.Query.FieldSelection"/>).</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Query.QueryStatistics">
+            <summary>
+            Cheap execution statistics attached to every page or search result.
+            </summary>
+            <param name="MatchedCount">Items that passed filtering (before paging).</param>
+            <param name="ReturnedCount">Items returned on this page.</param>
+            <param name="ExecutionTimeMs">Time spent applying the query, in milliseconds.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Query.QueryStatistics.#ctor(System.Int32,System.Int32,System.Int64)">
+            <summary>
+            Cheap execution statistics attached to every page or search result.
+            </summary>
+            <param name="MatchedCount">Items that passed filtering (before paging).</param>
+            <param name="ReturnedCount">Items returned on this page.</param>
+            <param name="ExecutionTimeMs">Time spent applying the query, in milliseconds.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Query.QueryStatistics.MatchedCount">
+            <summary>Items that passed filtering (before paging).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.QueryStatistics.ReturnedCount">
+            <summary>Items returned on this page.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.QueryStatistics.ExecutionTimeMs">
+            <summary>Time spent applying the query, in milliseconds.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Query.SearchRequest">
+            <summary>
+            The request shape of <c>search_objects</c>. The free-text <see cref="P:Civil3D.Domain.Query.SearchRequest.Query"/> is matched
+            case-insensitively against the searchable text fields (name, description) of the selected
+            entity kinds. An empty <see cref="P:Civil3D.Domain.Query.SearchRequest.Kinds"/> searches every kind.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SearchRequest.Query">
+            <summary>The free-text search term.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SearchRequest.Kinds">
+            <summary>The entity kinds to search (for example <c>alignment</c>, <c>surface</c>), or null for all.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SearchRequest.Page">
+            <summary>The pagination parameters.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Query.SearchResult`1">
+            <summary>
+            A single page of search results plus paging metadata. Immutable; serialized directly as the
+            tool output.
+            </summary>
+            <typeparam name="T">The result DTO type (for example <c>ObjectReference</c>).</typeparam>
+            <param name="Items">The results on this page.</param>
+            <param name="Page">The 1-based page number.</param>
+            <param name="PageSize">The page size used.</param>
+            <param name="TotalCount">The total number of matches before paging.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Query.SearchResult`1.#ctor(System.Collections.Generic.IReadOnlyList{`0},System.Int32,System.Int32,System.Int32)">
+            <summary>
+            A single page of search results plus paging metadata. Immutable; serialized directly as the
+            tool output.
+            </summary>
+            <typeparam name="T">The result DTO type (for example <c>ObjectReference</c>).</typeparam>
+            <param name="Items">The results on this page.</param>
+            <param name="Page">The 1-based page number.</param>
+            <param name="PageSize">The page size used.</param>
+            <param name="TotalCount">The total number of matches before paging.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SearchResult`1.Items">
+            <summary>The results on this page.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SearchResult`1.Page">
+            <summary>The 1-based page number.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SearchResult`1.PageSize">
+            <summary>The page size used.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SearchResult`1.TotalCount">
+            <summary>The total number of matches before paging.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SearchResult`1.TotalPages">
+            <summary>The total number of pages.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SearchResult`1.HasNextPage">
+            <summary>True when a next page exists.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SearchResult`1.HasPreviousPage">
+            <summary>True when a previous page exists.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SearchResult`1.Statistics">
+            <summary>Execution statistics for the search.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Query.SortDirection">
+            <summary>The direction of a sort expression.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.SortDirection.Ascending">
+            <summary>Ascending (A→Z, 0→9).</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Query.SortDirection.Descending">
+            <summary>Descending (Z→A, 9→0).</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Query.SortExpression">
+            <summary>
+            A single sort key. Multiple sort expressions are applied in order (first expression is the
+            primary key). <see cref="P:Civil3D.Domain.Query.SortExpression.Field"/> is the case-insensitive property name on the queried DTO.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SortExpression.Field">
+            <summary>The property name to sort by (case-insensitive).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Query.SortExpression.Direction">
+            <summary>The sort direction.</summary>
+        </member>
+    </members>
+</doc>

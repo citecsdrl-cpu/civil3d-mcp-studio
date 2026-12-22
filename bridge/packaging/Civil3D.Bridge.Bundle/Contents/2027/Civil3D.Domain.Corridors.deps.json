@@ -1,0 +1,56 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Civil3D.Domain.Corridors/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain": "1.0.0",
+          "Civil3D.Domain.Query": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Domain.Corridors.dll": {}
+        }
+      },
+      "Civil3D.Domain/1.0.0": {
+        "dependencies": {
+          "Civil3D.Domain.Query": "1.0.0"
+        },
+        "runtime": {
+          "Civil3D.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "Civil3D.Domain.Query/1.0.0": {
+        "runtime": {
+          "Civil3D.Domain.Query.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Civil3D.Domain.Corridors/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Civil3D.Domain.Query/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

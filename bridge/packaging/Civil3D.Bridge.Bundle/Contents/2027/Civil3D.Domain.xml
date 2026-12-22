@@ -1,0 +1,147 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Domain</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Domain.Data.IAutodeskDocumentContext">
+            <summary>
+            Autodesk-free contract for executing read-only queries against the active Civil 3D document.
+            The bridge registers a real implementation that resolves the active drawing; tests substitute
+            an in-memory fake. Discipline data sources (<c>Autodesk*DataSource</c>) depend on this contract
+            so repository and service layers never touch the Autodesk API directly.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Data.IAutodeskDocumentContext.HasActiveDocument">
+            <summary>True when a drawing is currently open and queryable.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Data.IAutodeskDocumentContext.ExecuteRead``1(System.Func{System.Object,``0},System.Threading.CancellationToken)">
+            <summary>
+            Executes <paramref name="read"/> against the active drawing. The delegate receives the
+            active <c>Autodesk.AutoCAD.DatabaseServices.Database</c> as <see cref="T:System.Object"/> (keeping
+            this contract Autodesk-free); data sources cast it to the Autodesk type and open a single
+            read-only transaction of their own. Throws <see cref="T:Civil3D.Domain.Errors.DomainException"/>
+            with <c>NoActiveDocument</c> when no drawing is open; other Autodesk failures are mapped to
+            <c>TransactionFailed</c>.
+            </summary>
+            <typeparam name="T">The result type produced by the read.</typeparam>
+            <param name="read">The query body; receives the active database.</param>
+            <param name="cancellationToken">Cooperative cancellation token.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Data.IAutodeskDocumentContext.ExecuteWrite``1(System.Func{System.Object,``0},System.Threading.CancellationToken)">
+            <summary>
+            Resolves the active drawing database for a write operation. Write repositories use this
+            (instead of <see cref="M:Civil3D.Domain.Data.IAutodeskDocumentContext.ExecuteRead``1(System.Func{System.Object,``0},System.Threading.CancellationToken)"/>) to obtain the database while the command pipeline's
+            own write transaction performs the actual changes; it applies the same document-availability
+            and exception mapping as <see cref="M:Civil3D.Domain.Data.IAutodeskDocumentContext.ExecuteRead``1(System.Func{System.Object,``0},System.Threading.CancellationToken)"/>.
+            </summary>
+            <typeparam name="T">The result type produced by the write body.</typeparam>
+            <param name="write">The write body; receives the active database.</param>
+            <param name="cancellationToken">Cooperative cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Dtos.RenameOutcome">
+            <summary>
+            The outcome of a rename operation performed by a write repository: the object id plus the
+            previous and current names. Autodesk-free; produced inside the write transaction.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Dtos.RenameOutcome.#ctor(System.Int64,System.String,System.String)">
+            <summary>
+            The outcome of a rename operation performed by a write repository: the object id plus the
+            previous and current names. Autodesk-free; produced inside the write transaction.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Domain.Errors.DomainErrorCode">
+            <summary>
+            Stable error codes produced by the domain layer. Repositories throw
+            <see cref="T:Civil3D.Domain.Errors.DomainException"/> carrying one of these codes; services translate them into
+            business results; tools translate them into protocol responses. Autodesk exceptions never
+            cross the domain boundary un-wrapped.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Domain.Errors.DomainErrorCode.NoActiveDocument">
+            <summary>No drawing/document is currently open in the host application.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Errors.DomainErrorCode.EntityNotFound">
+            <summary>A requested entity (alignment, surface, …) could not be found.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Errors.DomainErrorCode.DuplicateName">
+            <summary>An entity with the requested name already exists; rename rejected.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Errors.DomainErrorCode.InvalidName">
+            <summary>The requested name is invalid (empty, too long, or contains unsupported characters).</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Errors.DomainErrorCode.PartNotFound">
+            <summary>No pipe network part (family or size) matches the requested criteria, or the match is ambiguous.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Errors.DomainErrorCode.ValidationFailed">
+            <summary>A requested change could not be applied because of the entity's current state (for example a zero-length pipe whose length cannot be rescaled).</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Errors.DomainErrorCode.TransactionFailed">
+            <summary>A read-only query against the Autodesk database failed.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Errors.DomainErrorCode.Internal">
+            <summary>An unexpected internal failure occurred inside the domain layer.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Errors.DomainException">
+            <summary>
+            The single exception type thrown by the domain layer. It carries a stable
+            <see cref="T:Civil3D.Domain.Errors.DomainErrorCode"/> so callers (services, tools) can translate failures into
+            business results or protocol responses without inspecting Autodesk exception types. The
+            underlying Autodesk failure, when present, is attached as the <see cref="P:System.Exception.InnerException"/>
+            and never exposed directly on the wire.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Errors.DomainException.#ctor(Civil3D.Domain.Errors.DomainErrorCode,System.String,System.Exception)">
+            <summary>Creates the exception.</summary>
+            <param name="code">Stable domain error code.</param>
+            <param name="message">Human-readable failure description.</param>
+            <param name="innerException">Optional underlying Autodesk failure (never surfaced on the wire).</param>
+        </member>
+        <member name="P:Civil3D.Domain.Errors.DomainException.Code">
+            <summary>The stable error code describing this failure.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Repositories.ReadOnlyRepositoryBase">
+            <summary>
+            Common base for every read-only domain repository. Provides the standard exception handling
+            shared by all repositories: <see cref="T:Civil3D.Domain.Errors.DomainException"/>, <see cref="T:Civil3D.Domain.Query.QueryException"/> and
+            cancellation pass through unchanged, any other failure is logged/mapped to <c>Internal</c> so
+            raw Autodesk exceptions never escape the domain layer. <see cref="T:Civil3D.Domain.Query.QueryException"/> passes
+            through so a malformed query request maps to <c>E_INVALID_PARAMETERS</c> at the tool layer
+            instead of a generic internal error. Repositories never expose Autodesk objects and never edit.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Repositories.ReadOnlyRepositoryBase.ExecuteRead``1(System.Func{``0})">
+            <summary>
+            Executes a repository query with standard exception translation.
+            </summary>
+            <typeparam name="T">The result type.</typeparam>
+            <param name="read">The query body (typically a data-source call).</param>
+        </member>
+        <member name="M:Civil3D.Domain.Repositories.ReadOnlyRepositoryBase.RequireResult``1(``0,System.String)">
+            <summary>
+            Returns the value or throws <c>EntityNotFound</c>, the standard repository contract for
+            single-entity lookups.
+            </summary>
+            <typeparam name="T">The entity DTO type.</typeparam>
+            <param name="value">The lookup result (may be null).</param>
+            <param name="entityName">Display name of the entity kind, for the message.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Services.DomainServiceBase">
+            <summary>
+            Common base for every domain service. Services translate repository
+            <see cref="T:Civil3D.Domain.Errors.DomainException"/>s into business results; this base provides the single
+            translation rule shared by all services: <c>EntityNotFound</c> becomes a null business result.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Services.DomainServiceBase.NotFoundAsNull``1(System.Func{``0})">
+            <summary>
+            Executes a repository read, translating <c>EntityNotFound</c> into a null result. Other
+            domain errors (for example <c>NoActiveDocument</c>) propagate so the caller can translate
+            them further (tools map them to protocol responses).
+            </summary>
+            <typeparam name="T">The entity DTO type.</typeparam>
+            <param name="read">The repository call.</param>
+        </member>
+    </members>
+</doc>

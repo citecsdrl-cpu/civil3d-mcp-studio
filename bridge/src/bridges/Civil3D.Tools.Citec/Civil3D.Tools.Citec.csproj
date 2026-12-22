@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Civil3DYear Condition="'$(Civil3DYear)' == ''">2025</Civil3DYear>
+    <TargetFramework Condition="'$(TargetFramework)' == '' and '$(Civil3DYear)' == '2024'">net48</TargetFramework>
+    <TargetFramework Condition="'$(TargetFramework)' == '' and '$(Civil3DYear)' == '2027'">net10.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net8.0-windows</TargetFramework>
+    <RootNamespace>Civil3D.Tools.Citec</RootNamespace>
+    <AssemblyName>Civil3D.Tools.Citec</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NuGetAudit>false</NuGetAudit>
+    <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
+    <AutodeskAcadDir Condition="'$(AutodeskAcadDir)' == ''">$(ProgramFiles)\Autodesk\AutoCAD $(Civil3DYear)</AutodeskAcadDir>
+    <Description>CITEC PLUS Civil 3D creation workflow tools (Surface from Points, Alignment from Polyline, Balanced Profile, Assembly &amp; Corridor) with ES/EN dynamic catalog resolution.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\sdk\Autodesk.Mcp.Sdk\Autodesk.Mcp.Sdk.csproj" />
+    <ProjectReference Include="..\..\shared\Autodesk.Mcp.Shared\Autodesk.Mcp.Shared.csproj" />
+    <ProjectReference Include="..\Civil3D.Tools.Abstractions\Civil3D.Tools.Abstractions.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(AutodeskAcadDir)\acmgd.dll')">
+    <Reference Include="AcMgd">
+      <HintPath>$(AutodeskAcadDir)\acmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AcDbMgd">
+      <HintPath>$(AutodeskAcadDir)\acdbmgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="AcCoreMgd">
+      <HintPath>$(AutodeskAcadDir)\accoremgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(AutodeskAcadDir)\C3D\AeccDbMgd.dll')">
+    <Reference Include="AeccDbMgd">
+      <HintPath>$(AutodeskAcadDir)\C3D\AeccDbMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(AutodeskAcadDir)\ACA\AecBaseMgd.dll')">
+    <Reference Include="AecBaseMgd">
+      <HintPath>$(AutodeskAcadDir)\ACA\AecBaseMgd.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

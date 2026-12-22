@@ -1,0 +1,20 @@
+{
+  "name": "civil3d-mcp-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Civil 3D MCP Studio para CITEC PLUS: Interfaz web + Gemini BYOK + Túnel WSS + Extensión Civil3D.Bridge (2024-2027 ES/EN)",
+  "workspaces": [
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n SERVER,WEB -c cyan,green \"npm run dev -w server\" \"npm run dev -w web\"",
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build -w server && npm run build -w web",
+    "start": "npm run start -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

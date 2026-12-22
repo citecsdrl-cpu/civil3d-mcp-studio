@@ -1,0 +1,547 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Tools.Project</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Tools.Project.Analysis.ProjectAnalysisResult">
+            <summary>
+            The analyzer output: the overview, inventory, reference summary, complexity assessment,
+            statistics and recommendations. Immutable; produced by <see cref="M:Civil3D.Tools.Project.Analysis.ProjectAnalyzer.Analyze(Civil3D.Tools.Project.Analysis.ProjectData,Civil3D.Tools.Project.Analysis.ProjectSummaryOptions)"/>.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Analysis.ProjectAnalysisResult.#ctor(Civil3D.Tools.Project.Dtos.ProjectOverview,Civil3D.Tools.Project.Dtos.ObjectInventory,Civil3D.Tools.Project.Dtos.ReferenceSummary,Civil3D.Tools.Project.Dtos.ComplexityAssessment,Civil3D.Tools.Project.Dtos.ProjectStatistics,System.Collections.Generic.IReadOnlyList{Civil3D.Tools.Project.Dtos.ProjectRecommendation})">
+            <summary>
+            The analyzer output: the overview, inventory, reference summary, complexity assessment,
+            statistics and recommendations. Immutable; produced by <see cref="M:Civil3D.Tools.Project.Analysis.ProjectAnalyzer.Analyze(Civil3D.Tools.Project.Analysis.ProjectData,Civil3D.Tools.Project.Analysis.ProjectSummaryOptions)"/>.
+            </summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Analysis.ProjectAnalyzer">
+            <summary>
+            Pure, Autodesk-free analysis engine for the project summary report. Turns a materialized
+            <see cref="T:Civil3D.Tools.Project.Analysis.ProjectData"/> snapshot into the overview, object inventory, reference integrity
+            summary, complexity classification, statistics and recommendations. The class holds no state;
+            every rule is a static method, so it is trivially testable.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Analysis.ProjectAnalyzer.Analyze(Civil3D.Tools.Project.Analysis.ProjectData,Civil3D.Tools.Project.Analysis.ProjectSummaryOptions)">
+            <summary>Runs every analysis rule over the given data.</summary>
+            <param name="data">The materialized drawing and domain data.</param>
+            <param name="options">Optional thresholds; defaults apply when omitted.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Analysis.ProjectData">
+            <summary>
+            Immutable snapshot of everything the project analyzer inspects: the active drawing, the
+            lightweight drawing statistics and the materialized domain collections. Produced by the
+            workflow's collection steps and consumed by <see cref="T:Civil3D.Tools.Project.Analysis.ProjectAnalyzer"/>. Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectData.Drawing">
+            <summary>The active drawing snapshot.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectData.Statistics">
+            <summary>The lightweight drawing statistics; null when unavailable.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectData.Alignments">
+            <summary>All alignments in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectData.Surfaces">
+            <summary>All surfaces in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectData.Profiles">
+            <summary>All profiles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectData.Corridors">
+            <summary>All corridors in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectData.PipeNetworks">
+            <summary>All pipe networks in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectData.CogoPoints">
+            <summary>All COGO points in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectData.Styles">
+            <summary>All styles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectData.ObjectCount">
+            <summary>The total number of domain objects inspected.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Analysis.ProjectSummaryOptions">
+            <summary>
+            Tunable thresholds for <see cref="T:Civil3D.Tools.Project.Analysis.ProjectAnalyzer"/>: the complexity score bands, the
+            large-drawing entity threshold and the inventory name-list cap. Defaults are conservative;
+            future versions may surface them through the tool input.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectSummaryOptions.Default">
+            <summary>The default options.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectSummaryOptions.SmallScoreThreshold">
+            <summary>Score below which a drawing is classified as Small (default 10).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectSummaryOptions.MediumScoreThreshold">
+            <summary>Score below which a drawing is classified as Medium (default 25).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectSummaryOptions.LargeScoreThreshold">
+            <summary>Score below which a drawing is classified as Large (default 50); at or above is Enterprise.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectSummaryOptions.MaxNameListLength">
+            <summary>Maximum number of names kept per inventory list (default 100).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Analysis.ProjectSummaryOptions.LargeDrawingEntityThreshold">
+            <summary>Total entity count at or above which the drawing is flagged as large (default 100,000).</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Dtos.ComplexityAssessment">
+            <summary>
+            The complexity classification of the drawing with its numeric score and a short reason.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ComplexityAssessment.Classification">
+            <summary>The complexity classification (Small, Medium, Large, Enterprise).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ComplexityAssessment.Score">
+            <summary>The numeric complexity score; thresholds come from the analyzer options.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ComplexityAssessment.Reason">
+            <summary>A human-readable explanation of the classification.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Dtos.ObjectInventory">
+            <summary>
+            The object inventory of the drawing: domain object counts, drawing symbol-table and space
+            counts, plus capped name lists for the principal feature objects. No Autodesk types.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.AlignmentCount">
+            <summary>The number of alignments.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.ProfileCount">
+            <summary>The number of profiles.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.SurfaceCount">
+            <summary>The number of surfaces.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.CorridorCount">
+            <summary>The number of corridors.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.PipeNetworkCount">
+            <summary>The number of pipe networks.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.PipeCount">
+            <summary>The total number of pipes across all networks.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.StructureCount">
+            <summary>The total number of structures across all networks.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.CogoPointCount">
+            <summary>The number of COGO points.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.StyleCount">
+            <summary>The number of styles.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.LayerCount">
+            <summary>The number of entries in the layer table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.BlockCount">
+            <summary>The number of entries in the block table.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.XRefCount">
+            <summary>The number of external references (xrefs).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.EntityCount">
+            <summary>The total number of entities in model and paper space.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.ModelSpaceEntityCount">
+            <summary>The number of entities in model space.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.PaperSpaceEntityCount">
+            <summary>The number of entities in all paper space layouts.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.ViewportCount">
+            <summary>The number of viewport objects.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.TextStyleCount">
+            <summary>The number of text styles.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.DimensionStyleCount">
+            <summary>The number of dimension styles.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.LinetypeCount">
+            <summary>The number of linetypes.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.AlignmentNames">
+            <summary>The alignment names (capped at the configured maximum).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.SurfaceNames">
+            <summary>The surface names (capped at the configured maximum).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.CorridorNames">
+            <summary>The corridor names (capped at the configured maximum).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.PipeNetworkNames">
+            <summary>The pipe network names (capped at the configured maximum).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ObjectInventory.NamesTruncated">
+            <summary>True when a name list was truncated because it exceeded the configured maximum.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Dtos.ProjectComplexity">
+            <summary>
+            The complexity classification of a drawing, derived from object counts, entity volume and
+            reference counts via the configured thresholds. Ordered from simplest to most complex.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.Project.Dtos.ProjectComplexity.Small">
+            <summary>A small, low-volume drawing.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Project.Dtos.ProjectComplexity.Medium">
+            <summary>A moderately sized drawing.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Project.Dtos.ProjectComplexity.Large">
+            <summary>A large drawing with substantial object volume.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Project.Dtos.ProjectComplexity.Enterprise">
+            <summary>A very large, high-complexity drawing.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Dtos.ProjectOverview">
+            <summary>
+            The drawing metadata section of the project summary: identity, state and version information.
+            A subset of the drawing snapshot that gives clients immediate context.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectOverview.DrawingName">
+            <summary>The file name of the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectOverview.DrawingPath">
+            <summary>The full path of the drawing file.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectOverview.DrawingVersion">
+            <summary>The DWG file format version, for example <c>AC1032</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectOverview.Civil3DVersion">
+            <summary>The host Civil 3D version, for example <c>25.0</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectOverview.IsModified">
+            <summary>True when the drawing contains unsaved changes.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectOverview.IsReadOnly">
+            <summary>True when the drawing file is read-only.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectOverview.CurrentLayout">
+            <summary>The name of the currently active layout.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectOverview.DatabaseFingerprint">
+            <summary>A stable fingerprint of the database content, for change detection.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectOverview.OpenDocumentsCount">
+            <summary>The number of documents currently open in the application.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Dtos.ProjectRecommendation">
+            <summary>
+            A single recommendation produced by the project summary. Immutable and serializable.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectRecommendation.Title">
+            <summary>A concise title, for example <c>Audit broken references</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectRecommendation.Description">
+            <summary>What the recommendation is about.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectRecommendation.Priority">
+            <summary>How important the recommendation is.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectRecommendation.SuggestedAction">
+            <summary>The concrete action to take.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Dtos.ProjectStatistics">
+            <summary>
+            The top-level totals of the project summary.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectStatistics.TotalDomainObjects">
+            <summary>The total number of domain objects (alignments, profiles, surfaces, corridors,
+            networks, points, styles).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectStatistics.TotalEntities">
+            <summary>The total number of drawing entities.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectStatistics.TotalXRefs">
+            <summary>The total number of external references.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectStatistics.TotalReferencesChecked">
+            <summary>The total number of references checked for integrity.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectStatistics.HealthyReferenceCount">
+            <summary>The number of references that resolved correctly.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectStatistics.MissingReferenceCount">
+            <summary>The number of missing or broken references.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Dtos.ProjectSummaryReport">
+            <summary>
+            The <c>project_summary_report</c> result: a comprehensive read-only overview of the active
+            Civil 3D drawing, combining drawing metadata, object inventory, reference integrity,
+            complexity classification, statistics and recommendations. Immutable and Autodesk-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectSummaryReport.Overview">
+            <summary>The drawing metadata section.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectSummaryReport.Inventory">
+            <summary>The object inventory section.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectSummaryReport.References">
+            <summary>The reference integrity section.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectSummaryReport.Complexity">
+            <summary>The complexity classification section.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectSummaryReport.Statistics">
+            <summary>The top-level totals.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectSummaryReport.Recommendations">
+            <summary>Recommended next steps, ordered by priority (highest first).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ProjectSummaryReport.Execution">
+            <summary>Timing and step accounting for the workflow run.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Dtos.RecommendationPriority">
+            <summary>
+            The priority of a project recommendation, ordered from lowest to highest.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Tools.Project.Dtos.RecommendationPriority.Low">
+            <summary>Nice-to-have cleanup; no immediate impact.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Project.Dtos.RecommendationPriority.Medium">
+            <summary>Worth addressing during normal maintenance.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Project.Dtos.RecommendationPriority.High">
+            <summary>Should be addressed before further work.</summary>
+        </member>
+        <member name="F:Civil3D.Tools.Project.Dtos.RecommendationPriority.Critical">
+            <summary>Address immediately; likely to affect production use.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Dtos.ReferenceSummary">
+            <summary>
+            Reference integrity of the drawing: external references plus object-to-object references
+            (profiles to alignments, corridors to alignments and styles). No Autodesk types.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ReferenceSummary.TotalXRefs">
+            <summary>The number of external references (xrefs).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ReferenceSummary.TotalReferencesChecked">
+            <summary>The total number of references checked (xrefs + object references).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ReferenceSummary.HealthyReferenceCount">
+            <summary>The number of references that resolved to a valid target.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ReferenceSummary.MissingReferenceCount">
+            <summary>The number of references that failed to resolve.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ReferenceSummary.OrphanedObjectCount">
+            <summary>The number of objects referencing a non-existent parent (orphaned).</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ReferenceSummary.MissingStyleCount">
+            <summary>The number of objects referencing a non-existent style.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ReferenceSummary.IsHealthy">
+            <summary>True when every reference resolved; false when any reference is missing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.ReferenceSummary.Status">
+            <summary>Human-readable status: <c>Healthy</c> or <c>Issues Found</c>.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Dtos.WorkflowExecutionSummary">
+            <summary>
+            Timing and step accounting for the workflow run that produced the report.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.WorkflowExecutionSummary.WorkflowName">
+            <summary>The workflow name, <c>project.summary.report</c>.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.WorkflowExecutionSummary.StartedAtUtc">
+            <summary>UTC timestamp when the workflow started.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.WorkflowExecutionSummary.FinishedAtUtc">
+            <summary>UTC timestamp when the report was generated.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.WorkflowExecutionSummary.Elapsed">
+            <summary>Total execution duration.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.WorkflowExecutionSummary.TotalSteps">
+            <summary>The total number of workflow steps.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Dtos.WorkflowExecutionSummary.CompletedSteps">
+            <summary>The number of steps that completed.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Tools.ProjectSummaryReportTool">
+            <summary>
+            Tool <c>project_summary_report</c>: produces a comprehensive read-only overview of the active
+            Civil 3D drawing — drawing metadata, object inventory, reference integrity, complexity
+            classification, statistics and recommendations — intended to give AI clients immediate
+            context about the project. Runs through the workflow framework with progress reporting,
+            cancellation and structured logging. Read-only; fails with <c>E_NO_ACTIVE_DOCUMENT</c> when no
+            drawing is open.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Tools.ProjectSummaryReportTool.#ctor(Civil3D.Tools.Abstractions.ICivil3DSession,Civil3D.Domain.Workflows.IWorkflowDispatcher,System.IServiceProvider)">
+            <summary>Creates the tool.</summary>
+            <param name="session">Session contract used to resolve and validate the active drawing.</param>
+            <param name="dispatcher">The workflow dispatcher (validation, permission, timeout, progress, events).</param>
+            <param name="services">The container exposed to workflow steps via the context.</param>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Tools.ProjectSummaryReportTool.CreateWorkflow(Autodesk.Mcp.Sdk.Tools.EmptyParameters,Autodesk.Mcp.Sdk.Tools.ToolExecutionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Project.Tools.ProjectSummaryReportTool.MapResult(Civil3D.Domain.Workflows.WorkflowResult{Civil3D.Tools.Project.Dtos.ProjectSummaryReport})">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflow">
+            <summary>
+            The <c>project_summary_report</c> workflow: collects drawing and domain data through existing
+            domain services, runs the pure <see cref="T:Civil3D.Tools.Project.Analysis.ProjectAnalyzer"/> and generates the summary
+            report. Read-only end to end. Steps resolve their dependencies from the workflow context; the
+            tool creates a fresh workflow instance per invocation.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflow.Name">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflow.RequiredPermission">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflow.Timeout">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflow.Steps">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflow.State">
+            <summary>The per-execution shared state written by the steps.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflow.#ctor(Civil3D.Tools.Project.Analysis.ProjectSummaryOptions)">
+            <summary>Creates the workflow with its steps and shared state.</summary>
+            <param name="options">Analyzer thresholds; defaults apply when omitted.</param>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowHandler">
+            <summary>
+            Runs the project-summary workflow. The base class executes the ordered steps (which collect,
+            analyze and compose the report); this handler only returns the report the steps produced.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowHandler.ProduceResultAsync(Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflow,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState">
+            <summary>
+            Mutable working state shared between the steps of one project-summary workflow execution. A
+            fresh instance is created with every workflow; it is never reused across runs, so the mutable
+            collections are safe. Steps write materialized DTOs here; the summary step composes them.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState.Drawing">
+            <summary>The active drawing snapshot collected by the drawing step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState.Statistics">
+            <summary>The lightweight drawing statistics collected by the drawing step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState.Alignments">
+            <summary>All alignments in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState.Surfaces">
+            <summary>All surfaces in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState.Profiles">
+            <summary>All profiles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState.Corridors">
+            <summary>All corridors in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState.PipeNetworks">
+            <summary>All pipe networks in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState.CogoPoints">
+            <summary>All COGO points in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState.Styles">
+            <summary>All styles in the drawing.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState.Analysis">
+            <summary>The analyzer output produced by the relationships step.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState.Report">
+            <summary>The final report produced by the summary step.</summary>
+        </member>
+        <member name="T:Civil3D.Tools.Project.Workflow.ValidateInputStep">
+            <summary>
+            The five stages of the project-summary workflow. Steps resolve their domain services from the
+            workflow context (never Autodesk APIs), report progress and honour cancellation between reads.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.ValidateInputStep.#ctor(Civil3D.Tools.Project.Analysis.ProjectSummaryOptions)">
+            <summary>
+            The five stages of the project-summary workflow. Steps resolve their domain services from the
+            workflow context (never Autodesk APIs), report progress and honour cancellation between reads.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.ValidateInputStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.ValidateInputStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Project.Workflow.CollectDrawingInformationStep">
+            <summary>Collects the active drawing snapshot and the lightweight drawing statistics.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.CollectDrawingInformationStep.#ctor(Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState)">
+            <summary>Collects the active drawing snapshot and the lightweight drawing statistics.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.CollectDrawingInformationStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.CollectDrawingInformationStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Project.Workflow.CollectDomainObjectsStep">
+            <summary>Materializes every domain collection through the existing read-only domain services.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.CollectDomainObjectsStep.#ctor(Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState)">
+            <summary>Materializes every domain collection through the existing read-only domain services.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.CollectDomainObjectsStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.CollectDomainObjectsStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Project.Workflow.AnalyzeRelationshipsStep">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.Project.Analysis.ProjectAnalyzer"/> over the collected data.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.AnalyzeRelationshipsStep.#ctor(Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState,Civil3D.Tools.Project.Analysis.ProjectSummaryOptions)">
+            <summary>Runs the pure <see cref="T:Civil3D.Tools.Project.Analysis.ProjectAnalyzer"/> over the collected data.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.AnalyzeRelationshipsStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.AnalyzeRelationshipsStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Project.Workflow.GenerateSummaryStep">
+            <summary>Composes the final report from the collected data, analysis and execution summary.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.GenerateSummaryStep.#ctor(Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState,System.Int32)">
+            <summary>Composes the final report from the collected data, analysis and execution summary.</summary>
+        </member>
+        <member name="P:Civil3D.Tools.Project.Workflow.GenerateSummaryStep.Name">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.GenerateSummaryStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowStateExtensions">
+            <summary>Counts the materialized domain objects held by the state.</summary>
+        </member>
+        <member name="M:Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowStateExtensions.ObjectCount(Civil3D.Tools.Project.Workflow.ProjectSummaryWorkflowState)">
+            <summary>The total number of domain objects collected so far.</summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,455 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Domain.Workflows</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Domain.Workflows.IWorkflowContext">
+            <summary>
+            Per-execution context handed to validators, handlers and steps: correlation and session
+            identifiers, the effective cancellation token, progress reporting, a logger, the container
+            (for domain services and repositories used by steps), workflow configuration and the granted
+            permission level. Contains no Autodesk types; a fresh instance is created for every dispatch.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowContext.WorkflowName">
+            <summary>The workflow name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowContext.CorrelationId">
+            <summary>Correlation identifier of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowContext.SessionId">
+            <summary>Session identifier, when the request carried one.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowContext.CancellationToken">
+            <summary>Effective cancellation token (client cancellation, timeout, shutdown).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowContext.Progress">
+            <summary>Progress reporter for the workflow.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowContext.Logger">
+            <summary>Logger scoped to the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowContext.Services">
+            <summary>
+            The container, used by steps to resolve domain services and repositories. Handlers should
+            prefer constructor injection; steps are composed by the workflow definition and resolve
+            their dependencies lazily from here.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowContext.Configuration">
+            <summary>Workflow configuration (key/value settings), empty when none supplied.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowContext.EffectivePermission">
+            <summary>The permission granted to the caller; the pipeline rejects workflows above this level.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowContext.StartedAtUtc">
+            <summary>UTC timestamp when execution started.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowContext">
+            <summary>The standard immutable implementation of <see cref="T:Civil3D.Domain.Workflows.IWorkflowContext"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowContext.#ctor(System.String,System.String,System.String,System.Threading.CancellationToken,Civil3D.Domain.Workflows.IWorkflowProgress,Microsoft.Extensions.Logging.ILogger,System.IServiceProvider,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String},Civil3D.Domain.Commands.CommandPermission,System.DateTimeOffset)">
+            <summary>The standard immutable implementation of <see cref="T:Civil3D.Domain.Workflows.IWorkflowContext"/>.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.IWorkflowProgress">
+            <summary>
+            Reports and tracks progress of a long-running workflow: completion percentage, current step
+            and message, elapsed time and (when enough progress is known) an estimated remaining time.
+            The tool layer adapts this to the SDK <c>IProgressReporter</c> (which the bridge wires to
+            <c>$/progress</c>); the domain stays protocol-free.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowProgress.PercentComplete">
+            <summary>Completion percentage in the range 0–100.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowProgress.CurrentStep">
+            <summary>The currently executing step name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowProgress.CurrentMessage">
+            <summary>The most recent progress message, when supplied.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowProgress.Elapsed">
+            <summary>Elapsed time since the progress tracker was created.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowProgress.EstimatedRemaining">
+            <summary>Estimated remaining time, when derivable from current progress.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.IWorkflowProgress.Report(System.Int32,System.String,System.String)">
+            <summary>Reports progress.</summary>
+            <param name="percent">Completion percentage, clamped to 0–100.</param>
+            <param name="step">Optional current step name.</param>
+            <param name="message">Optional human-readable progress message.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowProgress">
+            <summary>
+            Mutable <see cref="T:Civil3D.Domain.Workflows.IWorkflowProgress"/> for one workflow execution. Forwards every report to
+            the domain <see cref="T:Civil3D.Domain.Commands.IProgressReporter"/> seam (the same seam the
+            command framework uses) and tracks percentage, step, message, elapsed and an estimated
+            remaining time. Thread-safe for reads.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowProgress.#ctor(Civil3D.Domain.Commands.IProgressReporter)">
+            <summary>Creates the tracker.</summary>
+            <param name="inner">The domain progress reporter to forward to.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowProgress.PercentComplete">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowProgress.CurrentStep">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowProgress.CurrentMessage">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowProgress.Elapsed">
+            <inheritdoc />
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowProgress.EstimatedRemaining">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowProgress.Report(System.Int32,System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.IWorkflowStep">
+            <summary>
+            A reusable stage of a workflow. Steps receive the <see cref="T:Civil3D.Domain.Workflows.IWorkflowContext"/> (progress,
+            logger, services, configuration) and the effective cancellation token; they return an outcome
+            that either continues the workflow or stops it early. Steps never touch Autodesk APIs.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowStep.Name">
+            <summary>The step name (used in progress milestones and logs).</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.IWorkflowStep.ExecuteAsync(Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <summary>Executes the step.</summary>
+            <param name="context">Per-execution workflow context.</param>
+            <param name="cancellationToken">Effective cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowStepOutcome">
+            <summary>The outcome of one workflow step: continue with the next step or stop the workflow.</summary>
+            <param name="Continue">True to continue with the next step; false stops the workflow (successfully).</param>
+            <param name="Message">Optional message reported through progress.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowStepOutcome.#ctor(System.Boolean,System.String)">
+            <summary>The outcome of one workflow step: continue with the next step or stop the workflow.</summary>
+            <param name="Continue">True to continue with the next step; false stops the workflow (successfully).</param>
+            <param name="Message">Optional message reported through progress.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowStepOutcome.Continue">
+            <summary>True to continue with the next step; false stops the workflow (successfully).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowStepOutcome.Message">
+            <summary>Optional message reported through progress.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowStepOutcome.Proceed(System.String)">
+            <summary>Continues to the next step.</summary>
+            <param name="message">Optional progress message.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowStepOutcome.Stop(System.String)">
+            <summary>Stops the workflow after this step (the workflow still completes successfully).</summary>
+            <param name="message">Optional progress message.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowStepExecutor">
+            <summary>
+            Runs the ordered steps of a workflow with milestone progress reporting (10–90%), cooperative
+            cancellation between steps and standard failure mapping: <c>DomainException</c> passes
+            through unchanged (its stable code maps to a protocol error in the tool layer),
+            <c>WorkflowException</c> passes through, and any other failure becomes
+            <see cref="F:Civil3D.Domain.Workflows.WorkflowErrorCode.StepFailed"/>. A step that returns <c>Continue=false</c> stops
+            the run; the workflow still completes successfully.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowStepExecutor.RunStepsAsync(System.Collections.Generic.IEnumerable{Civil3D.Domain.Workflows.IWorkflowStep},Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <summary>Runs the steps in order.</summary>
+            <param name="steps">The steps to run.</param>
+            <param name="context">Per-execution workflow context.</param>
+            <param name="cancellationToken">Effective cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowErrorCode">
+            <summary>
+            Stable error codes produced by the workflow framework. The dispatcher, validators and step
+            executor throw <see cref="T:Civil3D.Domain.Workflows.WorkflowException"/> carrying one of these codes; the tool layer
+            maps each code to a protocol <c>ErrorCode</c> (<c>E_VALIDATION_FAILED</c>,
+            <c>E_PERMISSION_DENIED</c>, <c>E_CANCELLED</c>, <c>E_TIMEOUT</c>, …) so raw exceptions never
+            cross the pipe.
+            </summary>
+        </member>
+        <member name="F:Civil3D.Domain.Workflows.WorkflowErrorCode.ValidationFailed">
+            <summary>One or more validators rejected the workflow.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Workflows.WorkflowErrorCode.PermissionDenied">
+            <summary>The caller lacks the permission the workflow requires.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Workflows.WorkflowErrorCode.Cancelled">
+            <summary>The workflow was cancelled by the caller.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Workflows.WorkflowErrorCode.Timeout">
+            <summary>The workflow exceeded its execution timeout.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Workflows.WorkflowErrorCode.StepFailed">
+            <summary>A workflow step failed.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Workflows.WorkflowErrorCode.InvalidParameters">
+            <summary>Input parameters were structurally invalid.</summary>
+        </member>
+        <member name="F:Civil3D.Domain.Workflows.WorkflowErrorCode.Internal">
+            <summary>An unexpected internal failure occurred.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowException">
+            <summary>
+            The single exception type thrown by the workflow framework. Carries a stable
+            <see cref="T:Civil3D.Domain.Workflows.WorkflowErrorCode"/> so the tool layer can translate failures into protocol
+            responses without inspecting framework internals. The underlying failure, when present, is
+            attached as <see cref="P:System.Exception.InnerException"/> and never exposed on the wire.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowException.#ctor(Civil3D.Domain.Workflows.WorkflowErrorCode,System.String,System.Exception)">
+            <summary>Creates the exception.</summary>
+            <param name="code">Stable workflow error code.</param>
+            <param name="message">Human-readable failure description.</param>
+            <param name="innerException">Optional underlying failure (never surfaced on the wire).</param>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowException.Code">
+            <summary>The stable error code describing this failure.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.IWorkflowResult">
+            <summary>
+            The common shape of every workflow result: success flag, optional error code and message, and
+            execution timing. Failures are still reported by throwing <see cref="T:Civil3D.Domain.Workflows.WorkflowException"/>;
+            the result shape exists for serialization, logging and future non-throwing workflows.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowResult.Success">
+            <summary>True when the workflow completed successfully.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowResult.ErrorCode">
+            <summary>The stable error code, when the result is a failure.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowResult.Message">
+            <summary>Optional human-readable message.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowResult.StartedAtUtc">
+            <summary>UTC timestamp when execution started.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowResult.FinishedAtUtc">
+            <summary>UTC timestamp when execution finished.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflowResult.Elapsed">
+            <summary>Total execution duration.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowResult`1">
+            <summary>The typed result of a workflow execution.</summary>
+            <typeparam name="TResult">The workflow result data type.</typeparam>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowResult`1.#ctor(`0,System.Boolean,System.String,System.String,System.DateTimeOffset,System.DateTimeOffset)">
+            <summary>The typed result of a workflow execution.</summary>
+            <typeparam name="TResult">The workflow result data type.</typeparam>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowResult`1.Elapsed">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.IWorkflow">
+            <summary>
+            A workflow: a named, permission-checked, optionally timed-out collection of
+            <see cref="T:Civil3D.Domain.Workflows.IWorkflowStep"/>s that coordinates domain services to produce a typed result.
+            Workflows are data-and-steps definitions created by the tool layer; execution is owned by
+            <see cref="T:Civil3D.Domain.Workflows.IWorkflowDispatcher"/>. Contains no Autodesk types.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflow.Name">
+            <summary>The stable workflow name (used in logs, progress and events).</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflow.RequiredPermission">
+            <summary>The permission required to execute; the pipeline rejects workflows above the granted level.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflow.Timeout">
+            <summary>Optional execution timeout; when null the dispatcher applies its default.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.IWorkflow.Steps">
+            <summary>The ordered steps composing this workflow.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.IWorkflow`1">
+            <summary>
+            A workflow producing a typed result.
+            </summary>
+            <typeparam name="TResult">The result type produced by the workflow.</typeparam>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.IWorkflowDispatcher">
+            <summary>
+            Executes a workflow through the full pipeline: validation, permission check, timeout-linked
+            execution with progress reporting, structured logging, correlation/session propagation and
+            domain events. Handlers and validators are resolved through dependency injection. Throws
+            <see cref="T:Civil3D.Domain.Workflows.WorkflowException"/> on failure (and passes <c>DomainException</c> through); the
+            tool layer maps codes to protocol errors.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.IWorkflowDispatcher.DispatchAsync``2(``0,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <summary>Dispatches a workflow for execution.</summary>
+            <typeparam name="TWorkflow">The workflow type (registered handler required).</typeparam>
+            <typeparam name="TResult">The workflow result type.</typeparam>
+            <param name="workflow">The workflow instance.</param>
+            <param name="context">Per-execution workflow context.</param>
+            <param name="cancellationToken">Effective cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.IWorkflowHandler`2">
+            <summary>
+            Executes a workflow. Handlers are resolved by the dispatcher from the container by closed
+            generic type and receive their domain services through constructor injection; they run the
+            workflow's steps (typically via <see cref="T:Civil3D.Domain.Workflows.WorkflowStepExecutor"/>) and produce the typed
+            result. Handlers never touch Autodesk APIs.
+            </summary>
+            <typeparam name="TWorkflow">The workflow type.</typeparam>
+            <typeparam name="TResult">The workflow result type.</typeparam>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.IWorkflowHandler`2.HandleAsync(`0,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <summary>Executes the workflow.</summary>
+            <param name="workflow">The workflow to execute.</param>
+            <param name="context">Per-execution workflow context (progress, services, logging, configuration).</param>
+            <param name="cancellationToken">Effective cancellation token (client cancellation and timeout linked).</param>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowHandlerBase`2">
+            <summary>
+            Convenience base for workflow handlers: runs the workflow's steps in order (with milestone
+            progress reporting and step failure mapping) then asks the derived class to produce the
+            result. Keeps the step loop in one place so future workflows only implement
+            <see cref="M:Civil3D.Domain.Workflows.WorkflowHandlerBase`2.ProduceResultAsync(`0,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)"/>.
+            </summary>
+            <typeparam name="TWorkflow">The workflow type.</typeparam>
+            <typeparam name="TResult">The workflow result type.</typeparam>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowHandlerBase`2.HandleAsync(`0,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowHandlerBase`2.ProduceResultAsync(`0,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <summary>Produces the workflow result after all steps completed.</summary>
+            <param name="workflow">The completed workflow.</param>
+            <param name="context">Per-execution workflow context.</param>
+            <param name="cancellationToken">Effective cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.IWorkflowValidator`1">
+            <summary>
+            Validates a workflow before execution. A workflow may register any number of validators (all
+            are collected through dependency injection and run before any step side effect); a failure
+            maps to <c>E_VALIDATION_FAILED</c> on the wire. Reuses the command framework's
+            <see cref="T:Civil3D.Domain.Commands.ValidationResult"/> / <see cref="T:Civil3D.Domain.Commands.ValidationFailure"/> so there is a single
+            validation vocabulary across the platform.
+            </summary>
+            <typeparam name="TWorkflow">The workflow type.</typeparam>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.IWorkflowValidator`1.Validate(`0)">
+            <summary>Validates the workflow.</summary>
+            <param name="workflow">The workflow to validate.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowDispatcher">
+            <summary>
+            Default <see cref="T:Civil3D.Domain.Workflows.IWorkflowDispatcher"/>. Runs each workflow through the fixed pipeline:
+            <list type="number">
+            <item>publishes <c>WorkflowStarted</c>;</item>
+            <item>runs every registered validator (failures map to <c>E_VALIDATION_FAILED</c>);</item>
+            <item>checks the granted permission against <see cref="P:Civil3D.Domain.Workflows.IWorkflow.RequiredPermission"/> (maps to <c>E_PERMISSION_DENIED</c>);</item>
+            <item>executes the handler inside a timeout-linked cancellation envelope (workflow
+            <see cref="P:Civil3D.Domain.Workflows.IWorkflow.Timeout"/> or a 30-minute default);</item>
+            <item>wraps the outcome in a <see cref="T:Civil3D.Domain.Workflows.WorkflowResult`1"/> and reports 100%;</item>
+            <item>publishes <c>WorkflowCompleted</c>/<c>WorkflowFailed</c> and logs name, validation result,
+            execution time, cancellation/timeout and correlation/session ids.</item>
+            </list>
+            Handlers and validators come from the container by closed generic type, so workflows register
+            freely without any per-workflow switch. A <c>DomainException</c> thrown by a handler or step
+            passes through unchanged so its stable code maps to the matching protocol error.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowDispatcher.#ctor(System.IServiceProvider,Civil3D.Domain.Commands.IDomainEventDispatcher,Microsoft.Extensions.Logging.ILogger{Civil3D.Domain.Workflows.WorkflowDispatcher})">
+            <summary>Creates the dispatcher.</summary>
+            <param name="services">Container used to resolve handlers and validators by closed generic type.</param>
+            <param name="events">Domain event dispatcher.</param>
+            <param name="logger">Logger.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowDispatcher.DispatchAsync``2(``0,Civil3D.Domain.Workflows.IWorkflowContext,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowStarted">
+            <summary>Published when the dispatcher starts executing a workflow.</summary>
+            <param name="WorkflowName">The workflow name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowStarted.#ctor(System.String,System.String,System.String)">
+            <summary>Published when the dispatcher starts executing a workflow.</summary>
+            <param name="WorkflowName">The workflow name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowStarted.WorkflowName">
+            <summary>The workflow name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowStarted.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowStarted.SessionId">
+            <summary>Session of the originating request, when present.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowCompleted">
+            <summary>Published when a workflow completed successfully.</summary>
+            <param name="WorkflowName">The workflow name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+            <param name="ExecutionTimeMs">Wall-clock execution time of the workflow.</param>
+            <param name="Elapsed">The workflow duration reported by its result.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowCompleted.#ctor(System.String,System.String,System.String,System.Int64,System.TimeSpan)">
+            <summary>Published when a workflow completed successfully.</summary>
+            <param name="WorkflowName">The workflow name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+            <param name="ExecutionTimeMs">Wall-clock execution time of the workflow.</param>
+            <param name="Elapsed">The workflow duration reported by its result.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowCompleted.WorkflowName">
+            <summary>The workflow name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowCompleted.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowCompleted.SessionId">
+            <summary>Session of the originating request, when present.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowCompleted.ExecutionTimeMs">
+            <summary>Wall-clock execution time of the workflow.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowCompleted.Elapsed">
+            <summary>The workflow duration reported by its result.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Workflows.WorkflowFailed">
+            <summary>Published when a workflow failed. The reason never carries exception details.</summary>
+            <param name="WorkflowName">The workflow name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+            <param name="ErrorCode">The stable <see cref="T:Civil3D.Domain.Workflows.WorkflowErrorCode"/> name.</param>
+            <param name="Message">Optional human-readable failure description.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Workflows.WorkflowFailed.#ctor(System.String,System.String,System.String,System.String,System.String)">
+            <summary>Published when a workflow failed. The reason never carries exception details.</summary>
+            <param name="WorkflowName">The workflow name.</param>
+            <param name="CorrelationId">Correlation of the originating request.</param>
+            <param name="SessionId">Session of the originating request, when present.</param>
+            <param name="ErrorCode">The stable <see cref="T:Civil3D.Domain.Workflows.WorkflowErrorCode"/> name.</param>
+            <param name="Message">Optional human-readable failure description.</param>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowFailed.WorkflowName">
+            <summary>The workflow name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowFailed.CorrelationId">
+            <summary>Correlation of the originating request.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowFailed.SessionId">
+            <summary>Session of the originating request, when present.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowFailed.ErrorCode">
+            <summary>The stable <see cref="T:Civil3D.Domain.Workflows.WorkflowErrorCode"/> name.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Workflows.WorkflowFailed.Message">
+            <summary>Optional human-readable failure description.</summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,181 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Civil3D.Domain.Cogo</name>
+    </assembly>
+    <members>
+        <member name="T:Civil3D.Domain.Cogo.Data.AutodeskCogoDataSource">
+            <summary>
+            Real <see cref="T:Civil3D.Domain.Cogo.Data.ICogoDataSource"/>: opens one read-only transaction through
+            <see cref="T:Civil3D.Domain.Data.IAutodeskDocumentContext"/>, enumerates <c>CivilDocument.GetAllPointIds()</c> and
+            maps every point to an immutable <see cref="T:Civil3D.Domain.Cogo.Dtos.CogoPointInfo"/>. Reads each point exactly once.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Data.AutodeskCogoDataSource.#ctor(Civil3D.Domain.Data.IAutodeskDocumentContext)">
+            <summary>Creates the data source over the document context.</summary>
+            <param name="context">The read-only transaction provider.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Data.AutodeskCogoDataSource.ReadAll(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Cogo.Data.ICogoDataSource">
+            <summary>
+            The Autodesk seam for the COGO discipline. Reads every point once inside a single read-only
+            transaction and returns immutable DTOs; never exposes Autodesk objects.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Data.ICogoDataSource.ReadAll(System.Threading.CancellationToken)">
+            <summary>Reads all COGO points in the active drawing exactly once and materializes them.</summary>
+            <param name="cancellationToken">Cooperative cancellation token.</param>
+        </member>
+        <member name="T:Civil3D.Domain.Cogo.Dtos.CogoPointCollection">
+            <summary>
+            Immutable collection of <see cref="T:Civil3D.Domain.Cogo.Dtos.CogoPointInfo"/> returned by COGO repositories.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Dtos.CogoPointCollection.#ctor(System.Collections.Generic.IReadOnlyList{Civil3D.Domain.Cogo.Dtos.CogoPointInfo})">
+            <summary>
+            Immutable collection of <see cref="T:Civil3D.Domain.Cogo.Dtos.CogoPointInfo"/> returned by COGO repositories.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Cogo.Dtos.CogoPointCollection.Count">
+            <summary>The number of points in the collection.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Cogo.Dtos.CogoPointCollection.IsEmpty">
+            <summary>True when the collection contains no points.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Cogo.Dtos.CogoPointInfo">
+            <summary>
+            Immutable read-only snapshot of a Civil 3D COGO point.
+            </summary>
+        </member>
+        <member name="P:Civil3D.Domain.Cogo.Dtos.CogoPointInfo.Id">
+            <summary>Stable numeric id derived from the point's database handle.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Cogo.Dtos.CogoPointInfo.PointNumber">
+            <summary>The point number.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Cogo.Dtos.CogoPointInfo.Easting">
+            <summary>The point easting.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Cogo.Dtos.CogoPointInfo.Northing">
+            <summary>The point northing.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Cogo.Dtos.CogoPointInfo.Elevation">
+            <summary>The point elevation.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Cogo.Dtos.CogoPointInfo.FullDescription">
+            <summary>The full (expanded) point description, or <see langword="null"/> when empty.</summary>
+        </member>
+        <member name="P:Civil3D.Domain.Cogo.Dtos.CogoPointInfo.IsLocked">
+            <summary>True when the point is locked against edits.</summary>
+        </member>
+        <member name="T:Civil3D.Domain.Cogo.Repositories.CogoRepository">
+            <summary>
+            Read-only COGO point repository. Delegates the Autodesk read to an
+            <see cref="T:Civil3D.Domain.Cogo.Data.ICogoDataSource"/> (one read-only transaction per call) and applies the standard
+            repository exception handling.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.CogoRepository.#ctor(Civil3D.Domain.Cogo.Data.ICogoDataSource)">
+            <summary>Creates the repository over the given data source.</summary>
+            <param name="dataSource">The COGO data source (Autodesk implementation in production, a fake in tests).</param>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.CogoRepository.GetAll">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.CogoRepository.GetByPointNumber(System.UInt32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.CogoRepository.GetById(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.CogoRepository.Exists(System.UInt32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.CogoRepository.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.CogoRepository.Query(Civil3D.Domain.Query.QueryRequest)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Cogo.Repositories.ICogoRepository">
+            <summary>
+            Read-only repository for COGO points. Methods either return immutable DTOs or throw
+            <see cref="T:Civil3D.Domain.Errors.DomainException"/>. No method edits the drawing.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.ICogoRepository.GetAll">
+            <summary>Returns all COGO points in the active drawing, read once.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.ICogoRepository.GetByPointNumber(System.UInt32)">
+            <summary>Returns the point with the given point number or throws <c>EntityNotFound</c>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.ICogoRepository.GetById(System.Int64)">
+            <summary>Returns the point with the given id or throws <c>EntityNotFound</c>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.ICogoRepository.Exists(System.UInt32)">
+            <summary>Returns true when a point with the given number exists.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.ICogoRepository.Count">
+            <summary>Returns the number of COGO points in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Repositories.ICogoRepository.Query(Civil3D.Domain.Query.QueryRequest)">
+            <summary>Executes a paged, filtered and sorted query against the active drawing.</summary>
+            <param name="request">The query request (filters, sorts, paging, field selection).</param>
+        </member>
+        <member name="T:Civil3D.Domain.Cogo.Services.CogoService">
+            <summary>
+            COGO point service: thin orchestration over <see cref="T:Civil3D.Domain.Cogo.Repositories.ICogoRepository"/> with the standard
+            domain error translation (<c>EntityNotFound</c> becomes <see langword="null"/>).
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.CogoService.#ctor(Civil3D.Domain.Cogo.Repositories.ICogoRepository)">
+            <summary>Creates the service over the repository.</summary>
+            <param name="repository">The COGO repository.</param>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.CogoService.GetAll">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.CogoService.GetByPointNumber(System.UInt32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.CogoService.GetById(System.Int64)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.CogoService.Exists(System.UInt32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.CogoService.Count">
+            <inheritdoc />
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.CogoService.Query(Civil3D.Domain.Query.QueryRequest)">
+            <inheritdoc />
+        </member>
+        <member name="T:Civil3D.Domain.Cogo.Services.ICogoService">
+            <summary>
+            Business-facing read-only COGO point queries. A missing entity is a <see langword="null"/>
+            return value; other domain errors propagate for the caller to map further.
+            </summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.ICogoService.GetAll">
+            <summary>Returns all COGO points in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.ICogoService.GetByPointNumber(System.UInt32)">
+            <summary>Returns the point with the given point number, or <see langword="null"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.ICogoService.GetById(System.Int64)">
+            <summary>Returns the point with the given id, or <see langword="null"/>.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.ICogoService.Exists(System.UInt32)">
+            <summary>Returns true when a point with the given number exists.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.ICogoService.Count">
+            <summary>Returns the number of COGO points in the active drawing.</summary>
+        </member>
+        <member name="M:Civil3D.Domain.Cogo.Services.ICogoService.Query(Civil3D.Domain.Query.QueryRequest)">
+            <summary>Executes a paged, filtered and sorted query against the active drawing.</summary>
+            <param name="request">The query request (filters, sorts, paging, field selection).</param>
+        </member>
+    </members>
+</doc>
